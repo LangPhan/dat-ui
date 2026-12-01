@@ -41,6 +41,11 @@ import {
 } from '../components/sections/theme-pull-cord';
 import { resolveFurCoatColor } from '../components/sections/fur-logo';
 import {
+  clearTransformWhenSettled,
+  getCatalogCardFlyInVector,
+  getQuickJumpFlyInX,
+} from '../components/sections/catalog-scroll-reveal';
+import {
   advanceCardQueue,
   createInitialCardQueue,
   shouldCommitCardSwipe,
@@ -355,4 +360,46 @@ test('enMessages and viMessages share matching structure and enMessages has no s
       `Unexpected Vietnamese text in enMessages.${entry.path}: ${entry.text}`
     );
   }
+});
+
+test('catalog scroll-reveal vectors alternate outside-inward and clear transforms once settled', () => {
+  const left = getCatalogCardFlyInVector(0);
+  const right = getCatalogCardFlyInVector(1);
+  assert.equal(left.side, 'left');
+  assert.ok(left.fromX < 0);
+  assert.ok(left.fromRotate < 0);
+  assert.equal(right.side, 'right');
+  assert.ok(right.fromX > 0);
+  assert.ok(right.fromRotate > 0);
+  assert.equal(left.fromX, -right.fromX);
+  assert.equal(left.fromRotate, -right.fromRotate);
+  assert.equal(getCatalogCardFlyInVector(2).side, 'left');
+  assert.equal(getCatalogCardFlyInVector(3).side, 'right');
+
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((idx) => getQuickJumpFlyInX(idx)),
+    [-36, -14, 14, 36, -36]
+  );
+
+  assert.equal(
+    clearTransformWhenSettled(
+      { x: 0, y: 0, scale: 1, rotate: 0 },
+      'translate3d(0px, 0px, 0)'
+    ),
+    'none'
+  );
+  assert.equal(
+    clearTransformWhenSettled(
+      { x: '-0.02px', y: '0.04px', scale: '1', rotate: '0deg' },
+      'translateX(-0.02px)'
+    ),
+    'none'
+  );
+  assert.equal(
+    clearTransformWhenSettled(
+      { x: -24, y: 8, scale: 0.97, rotate: -0.5 },
+      'translateX(-24px) translateY(8px)'
+    ),
+    'translateX(-24px) translateY(8px)'
+  );
 });
