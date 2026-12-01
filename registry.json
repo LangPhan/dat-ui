@@ -1,0 +1,391 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "dat-ui",
+  "homepage": "https://datui.dev",
+  "items": [
+    {
+      "name": "swipe-card-stack",
+      "type": "registry:ui",
+      "title": "Swipe Card Stack",
+      "description": "Xếp chồng thẻ kéo thả vật lý lò xo tối ưu thao tác một tay trên di động.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/swipe-card-stack.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "spring-bottom-sheet",
+      "type": "registry:ui",
+      "title": "Spring Bottom Sheet",
+      "description": "Ngăn kéo dưới màn hình đàn hồi tối ưu vùng ngón cái trên thiết bị di động.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/spring-bottom-sheet.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "morphing-tabs",
+      "type": "registry:ui",
+      "title": "Morphing Tabs",
+      "description": "Thanh tab điều hướng trượt nền mượt mà với Framer Motion shared layoutId.",
+      "dependencies": ["motion"],
+      "files": [{ "path": "components/registry/morphing-tabs.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "elastic-dock",
+      "type": "registry:ui",
+      "title": "Elastic Dock",
+      "description": "Thanh dock phóng đại đàn hồi mượt mà trên desktop và phản hồi chạm trên di động.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/elastic-dock.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "magnetic-button",
+      "type": "registry:ui",
+      "title": "Magnetic Action Button",
+      "description": "Nút bấm hút nam châm đa trạng thái chờ, đang xử lý và hoàn tất.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/magnetic-button.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "tactile-accordion",
+      "type": "registry:ui",
+      "title": "Tactile Accordion",
+      "description": "Danh sách mở rộng chuyển động êm không giật khung hình với vùng chạm >= 48px.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/tactile-accordion.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "Animated Number Ticker",
+      "description": "Bộ đếm số liệu nội suy lò xo dùng chữ số thẳng hàng tabular-nums.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/number-ticker.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "wallet-stack",
+      "type": "registry:ui",
+      "title": "Interactive Wallet Stack",
+      "description": "Ví thẻ xếp tầng tương tác chạm để rút thẻ mượt mà theo preset màu.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/wallet-stack.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "floating-action-menu",
+      "type": "registry:ui",
+      "title": "Floating Action Menu",
+      "description": "Nút hành động nổi vùng ngón cái bung danh sách tác vụ theo hiệu ứng lò xo nối tiếp.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/floating-action-menu.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "pull-to-refresh",
+      "type": "registry:ui",
+      "title": "Pull-to-Refresh Feed",
+      "description": "Danh sách kéo xuống làm mới mượt mà bằng cử chỉ ngón tay hoặc nút kích hoạt.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/pull-to-refresh.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:ui",
+      "title": "Animated Toast Stack",
+      "description": "Chồng thông báo phản hồi tự động sắp xếp vị trí với AnimatePresence layout spring.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/toast-stack.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "spring-stepper",
+      "type": "registry:ui",
+      "title": "Spring Stepper Progress",
+      "description": "Thanh tiến trình nhiều bước trượt nội dung theo hướng và thanh tiến độ scaleX lò xo.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/spring-stepper.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "slide-to-confirm",
+      "type": "registry:ui",
+      "title": "Slide to Confirm",
+      "description": "Thanh trượt xác nhận giao dịch bằng vật lý kéo thả Motion chống bấm nhầm trên di động.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/slide-to-confirm.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "swipe-action-row",
+      "type": "registry:ui",
+      "title": "Swipe Action Row",
+      "description": "Hàng danh sách vuốt ngang lưu trữ hoặc xóa mượt mà tối ưu cảm ứng một tay.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/swipe-action-row.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "draggable-reorder-list",
+      "type": "registry:ui",
+      "title": "Draggable Reorder List",
+      "description": "Danh sách kéo thả sắp xếp thứ tự bằng Framer Motion Reorder kèm nút bàn phím.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/draggable-reorder-list.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "dynamic-island",
+      "type": "registry:ui",
+      "title": "Dynamic Island Pill",
+      "description": "Viên thuốc trạng thái biến hình kích thước bằng Motion layout giữa nhiều ngữ cảnh.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/dynamic-island.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "spring-command-palette",
+      "type": "registry:ui",
+      "title": "Spring Command Palette",
+      "description": "Bảng tìm kiếm lệnh tức thì với vùng chọn trượt mượt bằng Motion shared layoutId.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/spring-command-palette.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "segmented-wheel-picker",
+      "type": "registry:ui",
+      "title": "Segmented Wheel Picker",
+      "description": "Bộ chọn khung giờ cuộn ngang mượt mà với hiệu ứng trượt nền lò xo.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/segmented-wheel-picker.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "expandable-nav-bar",
+      "type": "registry:ui",
+      "title": "Expandable Mobile Nav Bar",
+      "description": "Thanh điều hướng di động bung nhãn mục đang chọn và thu gọn mục còn lại.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/expandable-nav-bar.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "tactile-switch",
+      "type": "registry:ui",
+      "title": "Tactile Spring Switch",
+      "description": "Công tắc bật/tắt đàn hồi chuẩn ARIA switch kèm biểu tượng trạng thái.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/tactile-switch.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "animated-otp-input",
+      "type": "registry:ui",
+      "title": "Animated OTP Input",
+      "description": "Ô nhập mã xác thực 4 chữ số bật nảy lò xo hỗ trợ bàn phím số di động.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/animated-otp-input.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "spring-rating-bar",
+      "type": "registry:ui",
+      "title": "Spring Rating Bar",
+      "description": "Thanh đánh giá 5 sao nảy lò xo đi kèm nhãn cảm xúc chuyển đổi mượt.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/spring-rating-bar.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "radial-progress-ring",
+      "type": "registry:ui",
+      "title": "Radial Progress Ring",
+      "description": "Vòng tiến độ SVG hoạt ảnh pathLength lò xo đồng bộ trực tiếp theo preset màu.",
+      "dependencies": ["motion"],
+      "files": [{ "path": "components/registry/radial-progress-ring.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "flip-metric-card",
+      "type": "registry:ui",
+      "title": "3D Flip Metric Card",
+      "description": "Thẻ chỉ số lật 3D hai mặt theo trục Y giúp hiển thị chi tiết gọn trên di động.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/flip-metric-card.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "hold-to-confirm",
+      "type": "registry:ui",
+      "title": "Hold to Confirm Button",
+      "description": "Nút nhấn giữ xác thực bảo mật với thanh tiến độ scaleX chống chạm nhầm.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/hold-to-confirm.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "split-compare-slider",
+      "type": "registry:ui",
+      "title": "Split Compare Slider",
+      "description": "Khung kéo so sánh trực quan hai lớp giao diện Sáng và Tối.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/split-compare-slider.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "radial-thumb-menu",
+      "type": "registry:ui",
+      "title": "Radial Thumb Arc Menu",
+      "description": "Menu quạt bung theo cung tròn ngón cái với vật lý lò xo Motion.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/radial-thumb-menu.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "floating-pip-card",
+      "type": "registry:ui",
+      "title": "Floating PiP Snap Card",
+      "description": "Cửa sổ mini Picture-in-Picture bắt dính 4 góc và phóng to mượt mà.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/floating-pip-card.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "elastic-range-slider",
+      "type": "registry:ui",
+      "title": "Elastic Range Slider",
+      "description": "Thanh trượt giá trị đàn hồi kèm huy hiệu số và nút mốc chọn nhanh.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/elastic-range-slider.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "tilt-parallax-card",
+      "type": "registry:ui",
+      "title": "3D Tilt Parallax Card",
+      "description": "Thẻ nghiêng 3D theo góc tương tác với chiều sâu không gian lò xo.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/tilt-parallax-card.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "peek-preview-card",
+      "type": "registry:ui",
+      "title": "Peek Quick-Action Card",
+      "description": "Thẻ thông báo bung nhanh danh sách tác vụ phụ ngay tại chỗ.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/peek-preview-card.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "rotary-dial-control",
+      "type": "registry:ui",
+      "title": "Rotary Dial Knob",
+      "description": "Núm xoay điều khiển chọn chế độ theo góc xoay lò xo.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/rotary-dial-control.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "animated-breadcrumb-trail",
+      "type": "registry:ui",
+      "title": "Animated Breadcrumb Trail",
+      "description": "Đường dẫn phân cấp trượt nền mượt mà bằng Framer Motion layoutId.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/animated-breadcrumb-trail.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "scroll-spy-toc",
+      "type": "registry:ui",
+      "title": "Scroll-Spy TOC Rail",
+      "description": "Mục lục dọc trượt thanh chỉ báo theo mục đang đọc.",
+      "dependencies": ["motion"],
+      "files": [{ "path": "components/registry/scroll-spy-toc.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "morphing-search-bar",
+      "type": "registry:ui",
+      "title": "Morphing Search Pill",
+      "description": "Thanh tìm kiếm thu gọn bung rộng mượt mà kèm từ khóa gợi ý.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/morphing-search-bar.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "filter-chip-carousel",
+      "type": "registry:ui",
+      "title": "Filter Chip Carousel",
+      "description": "Dải thẻ lọc cuộn ngang kèm huy hiệu đếm số lượng và nền trượt.",
+      "dependencies": ["motion"],
+      "files": [{ "path": "components/registry/filter-chip-carousel.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "animated-pagination-pills",
+      "type": "registry:ui",
+      "title": "Animated Pagination Pills",
+      "description": "Bộ chỉ báo phân trang viên thuốc co giãn chiều rộng theo lò xo.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/animated-pagination-pills.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "nested-tree-nav",
+      "type": "registry:ui",
+      "title": "Nested Tree Explorer",
+      "description": "Cây thư mục phân cấp với vùng chọn trượt êm giữa các tệp.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/nested-tree-nav.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "floating-toolbar-pill",
+      "type": "registry:ui",
+      "title": "Floating Action Toolbar",
+      "description": "Thanh công cụ nổi dạng viên thuốc chuyển chế độ làm việc nhanh.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/floating-toolbar-pill.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "story-progress-bars",
+      "type": "registry:ui",
+      "title": "Story Segmented Progress",
+      "description": "Thanh tiến trình chia đoạn kiểu Story cho màn hình giới thiệu di động.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/story-progress-bars.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "spring-bar-sparkline",
+      "type": "registry:ui",
+      "title": "Spring Bar Sparkline",
+      "description": "Biểu đồ cột mini co giãn chiều cao theo vật lý lò xo Motion.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/spring-bar-sparkline.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "audio-waveform-pill",
+      "type": "registry:ui",
+      "title": "Live Audio Waveform Pill",
+      "description": "Viên thuốc hiển thị sóng âm thanh phản hồi trực tiếp khi thu/phát.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/audio-waveform-pill.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "skeleton-morph-card",
+      "type": "registry:ui",
+      "title": "Skeleton to Content Morph",
+      "description": "Thẻ chuyển đổi mượt từ khung xương tải dữ liệu sang nội dung thật.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/skeleton-morph-card.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "password-strength-meter",
+      "type": "registry:ui",
+      "title": "Spring Password Strength",
+      "description": "Thước đo độ mạnh mật khẩu 4 cấp với thanh tiến độ scaleX lò xo.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/password-strength-meter.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "morphing-tag-input",
+      "type": "registry:ui",
+      "title": "Morphing Tag Selector",
+      "description": "Bộ chọn thẻ kỹ thuật sắp xếp bố cục tự động bằng Motion layout.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/morphing-tag-input.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "live-presence-avatar-group",
+      "type": "registry:ui",
+      "title": "Live Presence Avatar Stack",
+      "description": "Chồng ảnh đại diện trực tuyến bung giãn khoảng cách mượt khi chạm.",
+      "dependencies": ["motion"],
+      "files": [{ "path": "components/registry/live-presence-avatar-group.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "countdown-flip-clock",
+      "type": "registry:ui",
+      "title": "Spring Countdown Clock",
+      "description": "Đồng hồ đếm ngược trượt số dọc theo hướng bằng AnimatePresence.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/countdown-flip-clock.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "morphing-upload-dropzone",
+      "type": "registry:ui",
+      "title": "Morphing Upload Dropzone",
+      "description": "Khung tải tệp biến hình mượt qua 3 giai đoạn chờ, đang tải và hoàn tất.",
+      "dependencies": ["motion", "lucide-react"],
+      "files": [{ "path": "components/registry/morphing-upload-dropzone.tsx", "type": "registry:ui" }]
+    }
+  ]
+}

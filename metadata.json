@@ -1,0 +1,6 @@
+{
+  "name": "Kino UI",
+  "description": "Bộ component động chuẩn shadcn/ui Registry tích hợp Motion, bộ preset màu tuyển chọn và tối ưu trải nghiệm di động.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,81 @@
+'use client';
+
+import * as React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Bell, Bookmark, Plus, Share2 } from 'lucide-react';
+import { useKinoTheme } from '@/components/theme-provider';
+
+const MENU_ACTIONS = [
+  { id: 'share', label: 'Chia sẻ liên kết', icon: Share2 },
+  { id: 'save', label: 'Lưu vào bộ sưu tập', icon: Bookmark },
+  { id: 'alert', label: 'Nhận thông báo cập nhật', icon: Bell },
+];
+
+export function FloatingActionMenuDemo() {
+  const { springTransition } = useKinoTheme();
+  const [open, setOpen] = React.useState(false);
+  const [lastAction, setLastAction] = React.useState('Chạm nút + để mở nhanh');
+
+  return (
+    <div className="flex w-full max-w-[270px] flex-col items-center justify-between gap-3">
+      <div className="w-full rounded-[var(--radius)] border border-border bg-surface px-3.5 py-2.5 text-center text-xs text-muted-foreground">
+        {lastAction}
+      </div>
+
+      <div className="relative flex min-h-[138px] w-full flex-col items-end justify-end">
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="mb-2.5 flex flex-col items-end gap-2"
+            >
+              {MENU_ACTIONS.map((action, idx) => {
+                const Icon = action.icon;
+                return (
+                  <motion.button
+                    key={action.id}
+                    type="button"
+                    initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                    transition={{
+                      ...springTransition,
+                      delay: (MENU_ACTIONS.length - 1 - idx) * 0.04,
+                    }}
+                    onClick={() => {
+                      setLastAction(`Đã chọn: ${action.label}`);
+                      setOpen(false);
+                    }}
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-xs font-medium text-foreground shadow-xs hover:bg-surface-muted whitespace-nowrap"
+                  >
+                    <span>{action.label}</span>
+                    <Icon className="h-3.5 w-3.5 text-primary" />
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <motion.button
+          type="button"
+          aria-label={open ? 'Đóng menu nổi' : 'Mở menu nổi'}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          whileTap={{ scale: 0.92 }}
+          transition={springTransition}
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
+        >
+          <motion.span
+            animate={{ rotate: open ? 45 : 0 }}
+            transition={springTransition}
+          >
+            <Plus className="h-5 w-5" />
+          </motion.span>
+        </motion.button>
+      </div>
+    </div>
+  );
+}
