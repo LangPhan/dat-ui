@@ -4,11 +4,13 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, Plus, X } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 const SUGGESTED_TAGS = ['Motion 60fps', 'Tailwind v4', 'shadcn CLI', 'Mobile 44px'];
 
 export function MorphingTagInputDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [tags, setTags] = React.useState<string[]>(['Motion 60fps', 'Tailwind v4']);
 
   const toggleTag = (tag: string) => {
@@ -20,7 +22,9 @@ export function MorphingTagInputDemo() {
   return (
     <div className="flex w-full max-w-[290px] flex-col gap-3 rounded-2xl border border-border bg-surface p-3.5">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-foreground">Thẻ kỹ thuật đã chọn</span>
+        <span className="font-semibold text-foreground">
+          {locale === 'en' ? 'Selected tech tags' : 'Thẻ kỹ thuật đã chọn'}
+        </span>
         <span className="font-mono text-[11px] tabular-nums text-primary">
           {tags.length}/{SUGGESTED_TAGS.length}
         </span>

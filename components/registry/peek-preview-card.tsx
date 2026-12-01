@@ -4,16 +4,25 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Bell, Calendar, CheckCircle2, Sparkles } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const PEEK_OPTIONS = [
+const PEEK_OPTIONS_VI = [
   { id: 'calendar', title: 'Lịch ra mắt v3', detail: 'Thứ Sáu · 14:00 GMT+7', icon: Calendar },
   { id: 'alert', title: 'Cảnh báo tương phản', detail: 'Tất cả preset đạt chuẩn AA', icon: Bell },
 ];
 
+const PEEK_OPTIONS_EN = [
+  { id: 'calendar', title: 'v3 Launch Schedule', detail: 'Friday · 14:00 UTC', icon: Calendar },
+  { id: 'alert', title: 'Contrast Audit', detail: 'All presets pass WCAG AA', icon: Bell },
+];
+
 export function PeekPreviewCardDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [peeking, setPeeking] = React.useState(false);
-  const [selected, setSelected] = React.useState(PEEK_OPTIONS[0].id);
+  const [selected, setSelected] = React.useState('calendar');
+
+  const options = locale === 'en' ? PEEK_OPTIONS_EN : PEEK_OPTIONS_VI;
 
   return (
     <div className="flex w-full max-w-[280px] flex-col items-center gap-3">
@@ -28,8 +37,12 @@ export function PeekPreviewCardDemo() {
               <Sparkles className="h-4 w-4 text-primary" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-foreground">Thông báo nhanh</p>
-              <p className="text-[11px] text-muted-foreground">Chạm để mở xem trước</p>
+              <p className="text-xs font-semibold text-foreground">
+                {locale === 'en' ? 'Quick alert' : 'Thông báo nhanh'}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {locale === 'en' ? 'Tap to preview actions' : 'Chạm để mở xem trước'}
+              </p>
             </div>
           </div>
 
@@ -39,7 +52,13 @@ export function PeekPreviewCardDemo() {
             onClick={() => setPeeking((v) => !v)}
             className="min-h-[34px] rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground"
           >
-            {peeking ? 'Thu gọn' : 'Xem nhanh'}
+            {locale === 'en'
+              ? peeking
+                ? 'Collapse'
+                : 'Quick peek'
+              : peeking
+                ? 'Thu gọn'
+                : 'Xem nhanh'}
           </button>
         </div>
 
@@ -50,7 +69,7 @@ export function PeekPreviewCardDemo() {
             transition={springTransition}
             className="mt-3 space-y-1.5 border-t border-border pt-2.5"
           >
-            {PEEK_OPTIONS.map((item) => {
+            {options.map((item) => {
               const Icon = item.icon;
               const isCurrent = selected === item.id;
               return (

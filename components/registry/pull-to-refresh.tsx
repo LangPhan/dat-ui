@@ -4,8 +4,9 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { RefreshCw } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const FEED_BATCHES = [
+const FEED_BATCHES_VI = [
   [
     { id: 'f1', title: 'Cập nhật @dat-ui/wallet-stack', time: 'Vừa xong' },
     { id: 'f2', title: 'Tối ưu spring cho iOS Safari', time: '2 phút trước' },
@@ -20,30 +21,50 @@ const FEED_BATCHES = [
   ],
 ];
 
+const FEED_BATCHES_EN = [
+  [
+    { id: 'f1', title: 'Updated @dat-ui/wallet-stack', time: 'Just now' },
+    { id: 'f2', title: 'Tuned springs for iOS Safari', time: '2m ago' },
+  ],
+  [
+    { id: 'f3', title: 'Added Amber Atelier preset', time: 'Just now' },
+    { id: 'f4', title: 'Tailwind CSS v4 token support', time: '1m ago' },
+  ],
+  [
+    { id: 'f5', title: 'Published /r/registry.json', time: 'Just now' },
+    { id: 'f6', title: 'Verified 44×44px touch targets', time: '3m ago' },
+  ],
+];
+
 export function PullToRefreshDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [batchIndex, setBatchIndex] = React.useState(0);
   const [refreshing, setRefreshing] = React.useState(false);
+
+  const batches = locale === 'en' ? FEED_BATCHES_EN : FEED_BATCHES_VI;
 
   const triggerRefresh = React.useCallback(() => {
     if (refreshing) return;
     setRefreshing(true);
     setTimeout(() => {
-      setBatchIndex((prev) => (prev + 1) % FEED_BATCHES.length);
+      setBatchIndex((prev) => (prev + 1) % batches.length);
       setRefreshing(false);
     }, 550);
-  }, [refreshing]);
+  }, [refreshing, batches.length]);
 
-  const items = FEED_BATCHES[batchIndex];
+  const items = batches[batchIndex];
 
   return (
     <div className="w-full max-w-[280px] overflow-hidden rounded-[var(--radius)] border border-border bg-surface">
       <div className="flex items-center justify-between border-b border-border px-3.5 py-2.5">
-        <span className="text-xs font-medium text-foreground">Hoạt động mới</span>
+        <span className="text-xs font-medium text-foreground">
+          {locale === 'en' ? 'Recent activity' : 'Hoạt động mới'}
+        </span>
         <button
           type="button"
           onClick={triggerRefresh}
-          aria-label="Làm mới danh sách"
+          aria-label={locale === 'en' ? 'Refresh list' : 'Làm mới danh sách'}
           className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-surface-muted px-2.5 text-xs font-medium text-foreground hover:bg-border/60"
         >
           <motion.span
@@ -56,7 +77,13 @@ export function PullToRefreshDemo() {
           >
             <RefreshCw className="h-3.5 w-3.5 text-primary" />
           </motion.span>
-          {refreshing ? 'Đang tải...' : 'Làm mới'}
+          {locale === 'en'
+            ? refreshing
+              ? 'Loading...'
+              : 'Refresh'
+            : refreshing
+              ? 'Đang tải...'
+              : 'Làm mới'}
         </button>
       </div>
 

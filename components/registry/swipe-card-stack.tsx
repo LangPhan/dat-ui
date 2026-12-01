@@ -10,6 +10,7 @@ import {
 } from 'motion/react';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 import { cn } from '@/lib/utils';
 
 export interface SwipeCardItem {
@@ -91,6 +92,27 @@ const DEFAULT_CARDS: SwipeCardItem[] = [
   },
 ];
 
+const DEFAULT_CARDS_EN: SwipeCardItem[] = [
+  {
+    id: 'card-spring',
+    title: 'Silky 60 FPS spring physics',
+    caption: 'Horizontal swipe',
+    metric: '16.6ms',
+  },
+  {
+    id: 'card-thumb',
+    title: '44px thumb-friendly targets',
+    caption: 'Mobile-first',
+    metric: '44px',
+  },
+  {
+    id: 'card-tokens',
+    title: 'Adapts live to color presets',
+    caption: 'CSS Variables',
+    metric: 'WCAG AA',
+  },
+];
+
 const CARD_VARIANTS = {
   initial: {
     scale: 0.86,
@@ -126,11 +148,13 @@ function TopDraggableCard({
   totalCount,
   onSwipe,
   springTransition,
+  labels,
 }: {
   card: QueuedSwipeCard;
   totalCount: number;
   onSwipe: (dir: -1 | 1) => void;
   springTransition: object;
+  labels: { skip: string; next: string; dragHint: string };
 }) {
   const dragX = useMotionValue(0);
   const dragRotate = useTransform(dragX, [-160, 0, 160], [-12, 0, 12]);
@@ -171,14 +195,14 @@ function TopDraggableCard({
         style={{ opacity: leftBadgeOpacity }}
         className="pointer-events-none absolute top-3 right-3 rounded-md border border-border bg-surface-muted/95 px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground shadow-2xs"
       >
-        ← BỎ QUA
+        {labels.skip}
       </motion.span>
       <motion.span
         aria-hidden="true"
         style={{ opacity: rightBadgeOpacity }}
         className="pointer-events-none absolute top-3 left-3 rounded-md bg-primary px-2 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground shadow-2xs"
       >
-        TIẾP THEO →
+        {labels.next}
       </motion.span>
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -207,7 +231,7 @@ function TopDraggableCard({
           ))}
         </div>
         <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-          {card.originalIndex + 1}/{totalCount} · Kéo ngang
+          {card.originalIndex + 1}/{totalCount} · {labels.dragHint}
         </span>
       </div>
     </motion.div>
@@ -215,15 +239,24 @@ function TopDraggableCard({
 }
 
 export function SwipeCardStack({
-  cards = DEFAULT_CARDS,
+  cards,
   compact = false,
 }: {
   cards?: SwipeCardItem[];
   compact?: boolean;
 }) {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
+  const resolvedCards = React.useMemo(
+    () => cards ?? (locale === 'en' ? DEFAULT_CARDS_EN : DEFAULT_CARDS),
+    [cards, locale]
+  );
+  const cardById = React.useMemo(
+    () => new Map(resolvedCards.map((c) => [c.id, c])),
+    [resolvedCards]
+  );
   const [queue, setQueue] = React.useState<QueuedSwipeCard[]>(() =>
-    createInitialCardQueue(cards)
+    createInitialCardQueue(resolvedCards)
   );
   const [exitDir, setExitDir] = React.useState<-1 | 1>(1);
 
@@ -234,10 +267,44 @@ export function SwipeCardStack({
 
   const resetStack = React.useCallback(() => {
     setExitDir(1);
-    setQueue(createInitialCardQueue(cards));
-  }, [cards]);
+    setQueue(createInitialCardQueue(resolvedCards));
+  }, [resolvedCards]);
 
-  const visibleCards = queue.slice(0, 3);
+  const visibleCards = queue.slice(0, 3).map((queuedCard) => {
+    const localized = cardById.get(queuedCard.id);
+    return localized
+      ? {
+          ...queuedCard,
+          title: localized.title,
+          caption: localized.caption,
+          metric: localized.metric,
+        }
+      : queuedCard;
+  });
+  const ui =
+    locale === 'en'
+      ? {
+          skip: '← SKIP',
+          next: 'NEXT →',
+          dragHint: 'Drag',
+          ariaLeft: 'Swipe left',
+          left: 'Left',
+          ariaReset: 'Reset card stack',
+          reset: 'Reset',
+          ariaNext: 'Next card',
+          nextBtn: 'Next card',
+        }
+      : {
+          skip: '← BỎ QUA',
+          next: 'TIẾP THEO →',
+          dragHint: 'Kéo ngang',
+          ariaLeft: 'Vuốt sang trái',
+          left: 'Trái',
+          ariaReset: 'Đặt lại chồng thẻ',
+          reset: 'Đặt lại',
+          ariaNext: 'Thẻ kế tiếp',
+          nextBtn: 'Thẻ kế tiếp',
+        };
 
   return (
     <div className="flex w-full flex-col items-center gap-5">
@@ -255,9 +322,10 @@ export function SwipeCardStack({
                 <TopDraggableCard
                   key={card.instanceKey}
                   card={card}
-                  totalCount={cards.length}
+                  totalCount={resolvedCards.length}
                   onSwipe={swipeTopCard}
                   springTransition={springTransition}
+                  labels={ui}
                 />
               );
             }
@@ -285,7 +353,7 @@ export function SwipeCardStack({
                 </p>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    {Array.from({ length: cards.length }).map((_, idx) => (
+                    {Array.from({ length: resolvedCards.length }).map((_, idx) => (
                       <span
                         key={idx}
                         className={cn(
@@ -298,7 +366,7 @@ export function SwipeCardStack({
                     ))}
                   </div>
                   <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                    {card.originalIndex + 1}/{cards.length}
+                    {card.originalIndex + 1}/{resolvedCards.length}
                   </span>
                 </div>
               </motion.div>
@@ -311,28 +379,28 @@ export function SwipeCardStack({
         <button
           type="button"
           onClick={() => swipeTopCard(-1)}
-          aria-label="Vuốt sang trái"
+          aria-label={ui.ariaLeft}
           className="inline-flex min-h-[40px] items-center gap-1 rounded-[var(--radius)] border border-border bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Trái
+          {ui.left}
         </button>
         <button
           type="button"
           onClick={resetStack}
-          aria-label="Đặt lại chồng thẻ"
+          aria-label={ui.ariaReset}
           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius)] border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted whitespace-nowrap shrink-0"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Đặt lại
+          {ui.reset}
         </button>
         <button
           type="button"
           onClick={() => swipeTopCard(1)}
-          aria-label="Thẻ kế tiếp"
+          aria-label={ui.ariaNext}
           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius)] bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
         >
-          Thẻ kế tiếp
+          {ui.nextBtn}
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>

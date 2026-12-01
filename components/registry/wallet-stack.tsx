@@ -4,8 +4,9 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { CreditCard } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const WALLET_CARDS = [
+const WALLET_CARDS_VI = [
   {
     id: 'studio',
     name: 'Thẻ Studio Pro',
@@ -29,13 +30,39 @@ const WALLET_CARDS = [
   },
 ] as const;
 
+const WALLET_CARDS_EN = [
+  {
+    id: 'studio',
+    name: 'Studio Pro Card',
+    balance: '$24,800',
+    digits: '•• 4821',
+    variant: 'primary',
+  },
+  {
+    id: 'design',
+    name: 'Design Budget',
+    balance: '$12,450',
+    digits: '•• 9014',
+    variant: 'contrast',
+  },
+  {
+    id: 'reserve',
+    name: 'Reserve Fund',
+    balance: '$8,900',
+    digits: '•• 3307',
+    variant: 'surface',
+  },
+] as const;
+
 export function WalletStackDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const cards = locale === 'en' ? WALLET_CARDS_EN : WALLET_CARDS_VI;
 
   return (
     <div className="relative mx-auto h-44 w-full max-w-[264px]">
-      {WALLET_CARDS.map((card, idx) => {
+      {cards.map((card, idx) => {
         const isSelected = selectedIndex === idx;
         const toneClass =
           card.variant === 'primary'
@@ -51,7 +78,7 @@ export function WalletStackDemo() {
           <motion.button
             key={card.id}
             type="button"
-            aria-label={`Chọn ${card.name}`}
+            aria-label={locale === 'en' ? `Select ${card.name}` : `Chọn ${card.name}`}
             aria-pressed={isSelected}
             onClick={() => setSelectedIndex(idx)}
             animate={{

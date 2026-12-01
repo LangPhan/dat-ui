@@ -4,7 +4,13 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Check, Smartphone } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
-import { MOTION_PROFILES, THEME_PRESETS, type MotionProfileId } from '@/lib/themes';
+import { useLocale } from '@/components/locale-provider';
+import {
+  MOTION_PROFILES,
+  THEME_PRESETS,
+  getMotionProfileLabel,
+  type MotionProfileId,
+} from '@/lib/themes';
 
 export function WhySection() {
   const {
@@ -14,6 +20,7 @@ export function WhySection() {
     setMotionProfileId,
     springTransition,
   } = useKinoTheme();
+  const { locale, messages } = useLocale();
   const [pulseCount, setPulseCount] = React.useState(0);
 
   return (
@@ -21,13 +28,13 @@ export function WhySection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
           <p className="text-xs font-medium text-primary">
-            Thiết kế cho sản phẩm thực tế
+            {messages.why.eyebrow}
           </p>
           <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl text-balance">
-            Vì sao nên dùng DAT UI Registry?
+            {messages.why.heading}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Không đóng gói thư viện nặng nề. Mỗi component là mã nguồn TypeScript sạch được tải thẳng vào dự án qua shadcn CLI, tối ưu sẵn chuyển động và cảm giác chạm.
+            {messages.why.description}
           </p>
         </div>
 
@@ -37,13 +44,13 @@ export function WhySection() {
           <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 lg:col-span-7">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                01. Chuyển động vật lý lò xo
+                {messages.why.card01.step}
               </p>
               <h3 className="mt-2 text-lg font-semibold text-foreground">
-                Phản hồi tức thì 60 FPS với Motion
+                {messages.why.card01.title}
               </h3>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Chỉ animate transform và opacity, tự động tôn trọng prefers-reduced-motion. Thử đổi cảm giác lò xo bên dưới để thấy toàn bộ trang thích ứng ngay.
+                {messages.why.card01.description}
               </p>
             </div>
 
@@ -65,7 +72,7 @@ export function WhySection() {
                           : 'min-h-[38px] rounded-lg border border-border bg-surface px-3 text-xs font-medium text-muted-foreground hover:text-foreground whitespace-nowrap'
                       }
                     >
-                      {MOTION_PROFILES[id].label}
+                      {getMotionProfileLabel(MOTION_PROFILES[id], locale)}
                     </button>
                   );
                 })}
@@ -91,13 +98,13 @@ export function WhySection() {
           <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 lg:col-span-5">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                02. Bộ Preset màu tuyển chọn
+                {messages.why.card02.step}
               </p>
               <h3 className="mt-2 text-lg font-semibold text-foreground">
-                Đổi bảng màu toàn hệ thống trong 1 dòng
+                {messages.why.card02.title}
               </h3>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                6 bộ màu Light &amp; Dark đạt chuẩn tương phản WCAG AA, xuất thẳng sang Tailwind v4 CSS variables.
+                {messages.why.card02.description}
               </p>
             </div>
 
@@ -130,13 +137,13 @@ export function WhySection() {
           <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 lg:col-span-5">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                03. Kiến trúc shadcn Registry
+                {messages.why.card03.step}
               </p>
               <h3 className="mt-2 text-lg font-semibold text-foreground">
-                Sở hữu 100% mã nguồn sạch
+                {messages.why.card03.title}
               </h3>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Mỗi component có endpoint JSON hợp lệ theo schema chính thức của shadcn/ui để cài bằng CLI hoặc MCP.
+                {messages.why.card03.description}
               </p>
             </div>
 
@@ -157,22 +164,18 @@ export function WhySection() {
           <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 lg:col-span-7">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                04. Công thái học di động
+                {messages.why.card04.step}
               </p>
               <h3 className="mt-2 text-lg font-semibold text-foreground">
-                Tối ưu vùng ngón cái và cử chỉ chạm
+                {messages.why.card04.title}
               </h3>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Mọi nút tương tác đều đạt vùng chạm tối thiểu 44×44px, thanh điều hướng đặt ở vùng với tự nhiên 40% dưới màn hình, không gây tràn ngang.
+                {messages.why.card04.description}
               </p>
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {[
-                { label: 'Vùng chạm tối thiểu', value: '44 × 44px' },
-                { label: 'Thanh dính tối đa', value: '<= 15% màn hình' },
-                { label: 'Phản hồi tương tác', value: '120–180ms' },
-              ].map((stat) => (
+              {messages.why.mobileStats.map((stat) => (
                 <div
                   key={stat.label}
                   className="rounded-xl border border-border bg-background p-3.5"

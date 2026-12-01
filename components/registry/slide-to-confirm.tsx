@@ -4,16 +4,35 @@ import * as React from 'react';
 import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 const TRACK_TRAVEL = 190;
 
 export function SlideToConfirmDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [confirmed, setConfirmed] = React.useState(false);
   const x = useMotionValue(0);
   const fillWidth = useTransform(x, [0, TRACK_TRAVEL], ['48px', '238px']);
   const hintOpacity = useTransform(x, [0, TRACK_TRAVEL * 0.6], [1, 0]);
   const hintShift = useTransform(x, [0, TRACK_TRAVEL], [0, 14]);
+
+  const copy =
+    locale === 'en'
+      ? {
+          prompt: 'Slide to confirm $49',
+          confirmed: 'Transaction confirmed',
+          ariaLabel: 'Slide right to confirm transaction',
+          quickConfirm: 'Quick confirm',
+          reset: 'Slide again',
+        }
+      : {
+          prompt: 'Trượt để xác nhận 1.250k',
+          confirmed: 'Đã xác nhận giao dịch',
+          ariaLabel: 'Kéo sang phải để xác nhận giao dịch',
+          quickConfirm: 'Xác nhận nhanh',
+          reset: 'Thử trượt lại',
+        };
 
   const handleConfirm = React.useCallback(() => {
     setConfirmed(true);
@@ -48,7 +67,7 @@ export function SlideToConfirmDemo() {
             style={{ opacity: hintOpacity, x: hintShift }}
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pl-10 text-xs font-medium text-muted-foreground"
           >
-            Trượt để xác nhận 1.250k
+            {copy.prompt}
           </motion.span>
         )}
 
@@ -60,7 +79,7 @@ export function SlideToConfirmDemo() {
             transition={springTransition}
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pr-10 text-xs font-semibold text-accent-foreground"
           >
-            Đã xác nhận giao dịch
+            {copy.confirmed}
           </motion.span>
         )}
 
@@ -68,7 +87,7 @@ export function SlideToConfirmDemo() {
         <motion.div
           role="slider"
           tabIndex={0}
-          aria-label="Kéo sang phải để xác nhận giao dịch"
+          aria-label={copy.ariaLabel}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={confirmed ? 100 : 0}
@@ -114,7 +133,7 @@ export function SlideToConfirmDemo() {
             onClick={handleConfirm}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius)] border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted"
           >
-            Xác nhận nhanh
+            {copy.quickConfirm}
           </button>
         ) : (
           <button
@@ -123,7 +142,7 @@ export function SlideToConfirmDemo() {
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius)] border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted"
           >
             <RotateCcw className="h-3.5 w-3.5 text-primary" />
-            Thử trượt lại
+            {copy.reset}
           </button>
         )}
       </div>

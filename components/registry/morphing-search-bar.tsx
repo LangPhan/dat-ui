@@ -4,13 +4,30 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, X } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 const QUICK_TAGS = ['Swipe Card', 'Bottom Sheet', 'Theme Studio'];
 
 export function MorphingSearchBarDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState('');
+
+  const copy =
+    locale === 'en'
+      ? {
+          trigger: 'Quick search...',
+          ariaInput: 'Expanded search input',
+          placeholder: 'Type component name...',
+          ariaClose: 'Close search bar',
+        }
+      : {
+          trigger: 'Tìm nhanh component...',
+          ariaInput: 'Ô tìm kiếm mở rộng',
+          placeholder: 'Gõ tên component...',
+          ariaClose: 'Đóng thanh tìm kiếm',
+        };
 
   return (
     <div className="flex w-full max-w-[280px] flex-col items-center gap-3">
@@ -28,7 +45,7 @@ export function MorphingSearchBarDemo() {
             onClick={() => setOpen(true)}
             className="ml-2 text-xs font-medium text-foreground"
           >
-            Tìm nhanh component...
+            {copy.trigger}
           </button>
         ) : (
           <div className="ml-2 flex flex-1 items-center gap-1.5">
@@ -36,13 +53,13 @@ export function MorphingSearchBarDemo() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label="Ô tìm kiếm mở rộng"
-              placeholder="Gõ tên component..."
+              aria-label={copy.ariaInput}
+              placeholder={copy.placeholder}
               className="w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
             <button
               type="button"
-              aria-label="Đóng thanh tìm kiếm"
+              aria-label={copy.ariaClose}
               onClick={() => {
                 setOpen(false);
                 setQuery('');

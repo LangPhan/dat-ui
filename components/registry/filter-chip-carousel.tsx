@@ -3,23 +3,34 @@
 import * as React from 'react';
 import { motion } from 'motion/react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const CHIPS = [
+const CHIPS_VI = [
   { id: 'all', label: 'Tất cả', count: 48 },
   { id: 'spring', label: 'Spring 60fps', count: 22 },
   { id: 'touch', label: 'Chạm 44px', count: 16 },
   { id: 'theme', label: 'Preset màu', count: 10 },
 ];
 
+const CHIPS_EN = [
+  { id: 'all', label: 'All', count: 48 },
+  { id: 'spring', label: 'Spring 60fps', count: 22 },
+  { id: 'touch', label: '44px Touch', count: 16 },
+  { id: 'theme', label: 'Presets', count: 10 },
+];
+
 export function FilterChipCarouselDemo({ instanceId = 'chip' }: { instanceId?: string }) {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [selected, setSelected] = React.useState('spring');
-  const activeChip = CHIPS.find((c) => c.id === selected) ?? CHIPS[0];
+
+  const chips = locale === 'en' ? CHIPS_EN : CHIPS_VI;
+  const activeChip = chips.find((c) => c.id === selected) ?? chips[0];
 
   return (
     <div className="flex w-full max-w-[290px] flex-col gap-3 rounded-[var(--radius)] border border-border bg-surface p-3.5">
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-        {CHIPS.map((chip) => {
+        {chips.map((chip) => {
           const isSelected = chip.id === selected;
           return (
             <button
@@ -57,7 +68,15 @@ export function FilterChipCarouselDemo({ instanceId = 'chip' }: { instanceId?: s
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        Đang lọc <strong className="font-semibold text-foreground">{activeChip.count} mẫu</strong> thuộc nhóm {activeChip.label}
+        {locale === 'en' ? (
+          <>
+            Filtering <strong className="font-semibold text-foreground">{activeChip.count} items</strong> in {activeChip.label}
+          </>
+        ) : (
+          <>
+            Đang lọc <strong className="font-semibold text-foreground">{activeChip.count} mẫu</strong> thuộc nhóm {activeChip.label}
+          </>
+        )}
       </p>
     </div>
   );

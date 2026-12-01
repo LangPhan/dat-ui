@@ -1,7 +1,9 @@
+import type { Locale } from './i18n';
 import { THEME_PRESETS } from './themes';
 import { EXTENDED_REGISTRY_COMPONENTS } from './registry-data-extended';
 import { BATCH3_GESTURE_NAV_COMPONENTS } from './registry-data-batch3-a';
 import { BATCH3_NAV_FEEDBACK_COMPONENTS } from './registry-data-batch3-b';
+import { REGISTRY_EN_TRANSLATIONS } from './registry-en';
 
 export type ComponentCategory = 'all' | 'gesture' | 'navigation' | 'feedback';
 
@@ -29,6 +31,27 @@ export const CATEGORY_OPTIONS: { id: ComponentCategory; label: string }[] = [
   { id: 'navigation', label: 'Điều hướng' },
   { id: 'feedback', label: 'Phản hồi & Dữ liệu' },
 ];
+
+const CATEGORY_OPTIONS_EN: { id: ComponentCategory; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'gesture', label: 'Gestures & Mobile' },
+  { id: 'navigation', label: 'Navigation' },
+  { id: 'feedback', label: 'Feedback & Data' },
+];
+
+export function getCategoryOptions(
+  locale: Locale = 'vi'
+): { id: ComponentCategory; label: string }[] {
+  return locale === 'en' ? CATEGORY_OPTIONS_EN : CATEGORY_OPTIONS;
+}
+
+export function getCategoryLabel(
+  category: Exclude<ComponentCategory, 'all'>,
+  locale: Locale = 'vi'
+): string {
+  const options = getCategoryOptions(locale);
+  return options.find((opt) => opt.id === category)?.label ?? category;
+}
 
 const CORE_REGISTRY_COMPONENTS: RegistryComponentItem[] = [
   {
@@ -1022,6 +1045,35 @@ export function buildCliCommand(
   return `${runner[pm]} shadcn@latest add @dat-ui/${slug}`;
 }
 
+export function getLocalizedComponent(
+  item: RegistryComponentItem,
+  locale: Locale = 'vi'
+): RegistryComponentItem {
+  if (locale !== 'en') return item;
+  const translation = REGISTRY_EN_TRANSLATIONS[item.slug];
+  if (!translation) return item;
+
+  let localizedSource = item.sourceCode;
+  if (translation.sourceReplacements) {
+    for (const [from, to] of translation.sourceReplacements) {
+      localizedSource = localizedSource.replaceAll(from, to);
+    }
+  }
+
+  return {
+    ...item,
+    subtitle: translation.subtitle,
+    description: translation.description,
+    categoryLabel: getCategoryLabel(item.category, 'en'),
+    mobileNote: translation.mobileNote,
+    propsSummary: item.propsSummary.map((prop) => ({
+      ...prop,
+      description: translation.props[prop.name] ?? prop.description,
+    })),
+    sourceCode: localizedSource,
+  };
+}
+
 export function filterComponents(
   items: RegistryComponentItem[],
   category: ComponentCategory,
@@ -1032,11 +1084,25 @@ export function filterComponents(
     const matchesCategory = category === 'all' || item.category === category;
     if (!matchesCategory) return false;
     if (!normalized) return true;
+
+    const baseItem = getComponentBySlug(item.slug);
+    const enTranslation = REGISTRY_EN_TRANSLATIONS[item.slug];
+
     return (
       item.title.toLowerCase().includes(normalized) ||
       item.subtitle.toLowerCase().includes(normalized) ||
       item.description.toLowerCase().includes(normalized) ||
-      item.slug.toLowerCase().includes(normalized)
+      item.slug.toLowerCase().includes(normalized) ||
+      Boolean(
+        baseItem &&
+          (baseItem.subtitle.toLowerCase().includes(normalized) ||
+            baseItem.description.toLowerCase().includes(normalized))
+      ) ||
+      Boolean(
+        enTranslation &&
+          (enTranslation.subtitle.toLowerCase().includes(normalized) ||
+            enTranslation.description.toLowerCase().includes(normalized))
+      )
     );
   });
 }
@@ -1045,10 +1111,15 @@ export function getComponentBySlug(slug: string): RegistryComponentItem | undefi
   return REGISTRY_COMPONENTS.find((item) => item.slug === slug);
 }
 
-export function buildRegistryItemJson(slug: string, presetId = 'indigo-slate') {
-  const item = getComponentBySlug(slug);
-  if (!item) return null;
+export function buildRegistryItemJson(
+  slug: string,
+  presetId = 'indigo-slate',
+  locale: Locale = 'vi'
+) {
+  const rawItem = getComponentBySlug(slug);
+  if (!rawItem) return null;
 
+  const item = getLocalizedComponent(rawItem, locale);
   const preset = THEME_PRESETS.find((t) => t.id === presetId) ?? THEME_PRESETS[0];
 
   return {
@@ -1085,24 +1156,30 @@ export function buildRegistryItemJson(slug: string, presetId = 'indigo-slate') {
   };
 }
 
-export function buildRootRegistryJson(homepage = 'https://datui.dev') {
+export function buildRootRegistryJson(
+  homepage = 'https://datui.dev',
+  locale: Locale = 'vi'
+) {
   return {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: 'dat-ui',
     homepage,
-    items: REGISTRY_COMPONENTS.map((item) => ({
-      name: item.slug,
-      type: 'registry:ui',
-      title: item.title,
-      description: item.description,
-      dependencies: item.dependencies,
-      registryDependencies: item.registryDependencies,
-      files: [
-        {
-          path: item.targetPath,
-          type: 'registry:ui',
-        },
-      ],
-    })),
+    items: REGISTRY_COMPONENTS.map((rawItem) => {
+      const item = getLocalizedComponent(rawItem, locale);
+      return {
+        name: item.slug,
+        type: 'registry:ui',
+        title: item.title,
+        description: item.description,
+        dependencies: item.dependencies,
+        registryDependencies: item.registryDependencies,
+        files: [
+          {
+            path: item.targetPath,
+            type: 'registry:ui',
+          },
+        ],
+      };
+    }),
   };
 }

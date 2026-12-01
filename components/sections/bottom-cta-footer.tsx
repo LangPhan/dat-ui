@@ -12,22 +12,33 @@ import {
   Terminal,
 } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 import { REGISTRY_COMPONENTS, buildCliCommand } from '@/lib/registry-data';
 import { FurLogo } from '@/components/sections/fur-logo';
 
-const MOBILE_TABS = [
-  { id: 'top', href: '#top', label: 'Trang chủ', icon: Home },
-  { id: 'components', href: '#components', label: 'Components', icon: Layers },
-  { id: 'themes', href: '#themes', label: 'Màu sắc', icon: Palette },
-  { id: 'install', href: '#install', label: 'Cài đặt', icon: Terminal },
-];
-
 export function BottomCtaFooter() {
   const { springTransition } = useKinoTheme();
+  const { locale, messages } = useLocale();
   const [copied, setCopied] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState('top');
 
   const registryCmd = buildCliCommand('npm', '', 'registry', 'https://datui.dev');
+  const registryHref = locale === 'en' ? '/r/registry.json?lang=en' : '/r/registry.json';
+
+  const mobileTabs = React.useMemo(
+    () => [
+      { id: 'top', href: '#top', label: messages.footer.mobileTabs.top, icon: Home },
+      {
+        id: 'components',
+        href: '#components',
+        label: messages.footer.mobileTabs.components,
+        icon: Layers,
+      },
+      { id: 'themes', href: '#themes', label: messages.footer.mobileTabs.themes, icon: Palette },
+      { id: 'install', href: '#install', label: messages.footer.mobileTabs.install, icon: Terminal },
+    ],
+    [messages]
+  );
 
   const handleCopy = async () => {
     try {
@@ -45,14 +56,16 @@ export function BottomCtaFooter() {
       <section className="border-b border-border bg-surface py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <p className="text-xs font-medium text-muted-foreground">
-            Chuẩn shadcn/ui Registry <span aria-hidden="true">·</span> {REGISTRY_COMPONENTS.length} Component Động{' '}
-            <span aria-hidden="true">·</span> 6 Bộ Preset Màu
+            {messages.footer.eyebrowLeft} <span aria-hidden="true">·</span>{' '}
+            {REGISTRY_COMPONENTS.length}
+            {messages.footer.eyebrowMidSuffix}{' '}
+            <span aria-hidden="true">·</span> {messages.footer.eyebrowRight}
           </p>
           <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-5xl text-balance">
-            Bắt đầu xây dựng bộ UI của riêng bạn ngay hôm nay.
+            {messages.footer.ctaHeading}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Chủ động 100% mã nguồn TypeScript, chuyển động Motion mượt mà và trải nghiệm cảm ứng di động chỉn chu mà không bị khóa chặt vào thư viện bên thứ ba.
+            {messages.footer.ctaDescription}
           </p>
 
           <div className="mx-auto mt-8 flex max-w-2xl items-center justify-between gap-2 rounded-[var(--radius)] border border-border bg-background p-2 pl-4">
@@ -67,11 +80,11 @@ export function BottomCtaFooter() {
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5" /> Đã chép
+                  <Check className="h-3.5 w-3.5" /> {messages.footer.copied}
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5" /> Chép lệnh
+                  <Copy className="h-3.5 w-3.5" /> {messages.footer.copyCommand}
                 </>
               )}
             </button>
@@ -82,16 +95,16 @@ export function BottomCtaFooter() {
               href="#components"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius)] bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
             >
-              Khám phá Components
+              {messages.footer.exploreComponents}
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
-              href="/r/registry.json"
+              href={registryHref}
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius)] border border-border bg-background px-5 text-sm font-medium text-foreground hover:bg-surface-muted whitespace-nowrap"
             >
-              Xem Registry JSON
+              {messages.footer.viewRegistryJson}
             </a>
           </div>
         </div>
@@ -109,22 +122,22 @@ export function BottomCtaFooter() {
               <FurLogo size="footer" />
             </a>
             <p className="mt-1 text-xs text-muted-foreground">
-              Bộ component động xây dựng trên shadcn/ui Registry, Motion và Tailwind CSS v4.
+              {messages.footer.footerTagline}
             </p>
           </div>
 
-          <nav aria-label="Điều hướng cuối trang" className="flex flex-wrap items-center gap-6 text-xs text-muted-foreground">
+          <nav aria-label={messages.footer.footerNavAria} className="flex flex-wrap items-center gap-6 text-xs text-muted-foreground">
             <a href="#components" className="hover:text-foreground">
-              Components
+              {messages.footer.navComponents}
             </a>
             <a href="#themes" className="hover:text-foreground">
-              Preset màu
+              {messages.footer.navThemes}
             </a>
             <a href="#install" className="hover:text-foreground">
-              Hướng dẫn
+              {messages.footer.navInstall}
             </a>
-            <a href="/r/registry.json" target="_blank" rel="noreferrer" className="hover:text-foreground">
-              Registry API
+            <a href={registryHref} target="_blank" rel="noreferrer" className="hover:text-foreground">
+              {messages.footer.navRegistryApi}
             </a>
           </nav>
         </div>
@@ -132,11 +145,11 @@ export function BottomCtaFooter() {
 
       {/* Mobile-First Thumb-Zone Bottom Tab Bar (56px height, keeping total sticky <= 15% of 844px viewport) */}
       <nav
-        aria-label="Thanh điều hướng di động"
+        aria-label={messages.footer.mobileNavAria}
         className="fixed inset-x-0 bottom-0 z-40 h-14 border-t border-border bg-surface/92 backdrop-blur-md md:hidden"
       >
         <div className="grid h-full grid-cols-4 items-center px-1">
-          {MOBILE_TABS.map((tab) => {
+          {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (

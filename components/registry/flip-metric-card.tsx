@@ -4,10 +4,31 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, RefreshCw, TrendingUp } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function FlipMetricCardDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [flipped, setFlipped] = React.useState(false);
+
+  const copy =
+    locale === 'en'
+      ? {
+          frameRate: 'Frame rate',
+          delta: '+18% smoother than CSS',
+          breakdown: 'Detailed breakdown',
+          touchLatency: 'Tap latency',
+          toFront: 'Show summary view',
+          toBack: 'Flip for 3D details',
+        }
+      : {
+          frameRate: 'Tốc độ khung hình',
+          delta: '+18% mượt hơn CSS thuần',
+          breakdown: 'Phân tích chi tiết',
+          touchLatency: 'Độ trễ chạm',
+          toFront: 'Xem mặt tổng quan',
+          toBack: 'Lật xem chi tiết 3D',
+        };
 
   return (
     <div className="flex w-full max-w-[270px] flex-col items-center gap-3 [perspective:900px]">
@@ -19,7 +40,7 @@ export function FlipMetricCardDemo() {
         {/* Front Face */}
         <div className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-xs [backface-visibility:hidden]">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Tốc độ khung hình</span>
+            <span>{copy.frameRate}</span>
             <TrendingUp className="h-4 w-4 text-primary" />
           </div>
           <div>
@@ -27,7 +48,7 @@ export function FlipMetricCardDemo() {
               60 FPS
             </p>
             <p className="mt-0.5 text-[11px] text-primary">
-              +18% mượt hơn CSS thuần
+              {copy.delta}
             </p>
           </div>
         </div>
@@ -35,7 +56,7 @@ export function FlipMetricCardDemo() {
         {/* Back Face */}
         <div className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-primary/30 bg-primary p-4 text-primary-foreground shadow-xs [backface-visibility:hidden] [transform:rotateY(180deg)]">
           <div className="flex items-center justify-between text-xs opacity-85">
-            <span>Phân tích chi tiết</span>
+            <span>{copy.breakdown}</span>
             <ArrowUpRight className="h-4 w-4" />
           </div>
           <div className="space-y-1.5 text-xs">
@@ -44,7 +65,7 @@ export function FlipMetricCardDemo() {
               <span className="font-mono font-semibold tabular-nums">100%</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="opacity-85">Độ trễ chạm</span>
+              <span className="opacity-85">{copy.touchLatency}</span>
               <span className="font-mono font-semibold tabular-nums">11 ms</span>
             </div>
           </div>
@@ -57,7 +78,7 @@ export function FlipMetricCardDemo() {
         className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius)] border border-border bg-surface px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted"
       >
         <RefreshCw className="h-3.5 w-3.5 text-primary" />
-        {flipped ? 'Xem mặt tổng quan' : 'Lật xem chi tiết 3D'}
+        {flipped ? copy.toFront : copy.toBack}
       </button>
     </div>
   );

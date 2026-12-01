@@ -4,8 +4,9 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Home, Layers, Palette, Smartphone, Terminal } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const DOCK_ITEMS = [
+const DOCK_ITEMS_VI = [
   { id: 'home', label: 'Trang chủ', icon: Home },
   { id: 'blocks', label: 'Khối UI', icon: Layers },
   { id: 'theme', label: 'Preset màu', icon: Palette },
@@ -13,22 +14,33 @@ const DOCK_ITEMS = [
   { id: 'cli', label: 'Cài CLI', icon: Terminal },
 ];
 
+const DOCK_ITEMS_EN = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'blocks', label: 'Blocks', icon: Layers },
+  { id: 'theme', label: 'Presets', icon: Palette },
+  { id: 'mobile', label: 'Mobile', icon: Smartphone },
+  { id: 'cli', label: 'CLI', icon: Terminal },
+];
+
 export function ElasticDockDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [activeId, setActiveId] = React.useState('theme');
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
 
-  const activeItem = DOCK_ITEMS.find((item) => item.id === activeId) ?? DOCK_ITEMS[0];
+  const dockItems = locale === 'en' ? DOCK_ITEMS_EN : DOCK_ITEMS_VI;
+  const activeItem = dockItems.find((item) => item.id === activeId) ?? dockItems[0];
 
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="text-xs text-muted-foreground">
-        Đang chọn: <span className="font-medium text-foreground">{activeItem.label}</span>
+        {locale === 'en' ? 'Selected:' : 'Đang chọn:'}{' '}
+        <span className="font-medium text-foreground">{activeItem.label}</span>
       </div>
       <div className="inline-flex items-end gap-1.5 rounded-2xl border border-border bg-surface p-2 shadow-xs">
-        {DOCK_ITEMS.map((item, idx) => {
+        {dockItems.map((item, idx) => {
           const Icon = item.icon;
-          const hoveredIdx = DOCK_ITEMS.findIndex((entry) => entry.id === hoveredId);
+          const hoveredIdx = dockItems.findIndex((entry) => entry.id === hoveredId);
           const distance = hoveredIdx === -1 ? 99 : Math.abs(hoveredIdx - idx);
           const scale = distance === 0 ? 1.22 : distance === 1 ? 1.08 : 1;
           const isActive = item.id === activeId;
@@ -37,7 +49,7 @@ export function ElasticDockDemo() {
             <motion.button
               key={item.id}
               type="button"
-              aria-label={`Chọn ${item.label}`}
+              aria-label={locale === 'en' ? `Select ${item.label}` : `Chọn ${item.label}`}
               onMouseEnter={() => setHoveredId(item.id)}
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => setActiveId(item.id)}

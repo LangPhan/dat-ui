@@ -5,15 +5,11 @@ import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { ThemePullCord } from '@/components/sections/theme-pull-cord';
 import { FurLogo } from '@/components/sections/fur-logo';
-
-const NAV_LINKS = [
-  { href: '#components', label: 'Components' },
-  { href: '#themes', label: 'Preset màu' },
-  { href: '#install', label: 'Hướng dẫn' },
-  { href: '#faq', label: 'Hỏi đáp' },
-];
+import { LanguageSwitcher } from '@/components/sections/language-switcher';
+import { useLocale } from '@/components/locale-provider';
 
 export function SiteHeader() {
+  const { messages } = useLocale();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -22,10 +18,20 @@ export function SiteHeader() {
     restDelta: 0.001,
   });
 
+  const navLinks = React.useMemo(
+    () => [
+      { href: '#components', label: messages.header.nav.components },
+      { href: '#themes', label: messages.header.nav.themes },
+      { href: '#install', label: messages.header.nav.install },
+      { href: '#faq', label: messages.header.nav.faq },
+    ],
+    [messages]
+  );
+
   return (
     <>
       <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6">
           {/* Zone 1: Interactive Feral Fur Text Logo synchronized with active color preset */}
           <a
             href="#top"
@@ -37,10 +43,10 @@ export function SiteHeader() {
 
           {/* Zone 2: 4 clean single-line navigation links */}
           <nav
-            aria-label="Điều hướng chính"
+            aria-label={messages.header.navAria}
             className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex"
           >
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
@@ -51,17 +57,22 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          {/* Zone 3: 1 primary action (plus mobile menu toggle on small screens) */}
+          {/* Zone 3: Language switcher + 1 primary action (plus mobile menu toggle on small screens) */}
           <div className="flex items-center gap-2 shrink-0">
+            <LanguageSwitcher />
             <a
               href="#components"
               className="hidden min-h-[38px] items-center justify-center rounded-[var(--radius)] bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 md:inline-flex"
             >
-              Khám phá ngay
+              {messages.header.exploreCta}
             </a>
             <button
               type="button"
-              aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+              aria-label={
+                mobileMenuOpen
+                  ? messages.header.closeMenuAria
+                  : messages.header.openMenuAria
+              }
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
               className="flex h-11 w-11 items-center justify-center rounded-[var(--radius)] text-foreground hover:bg-surface-muted md:hidden"
@@ -86,7 +97,7 @@ export function SiteHeader() {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.nav
-              aria-label="Menu di động"
+              aria-label={messages.header.mobileMenuAria}
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -94,7 +105,7 @@ export function SiteHeader() {
               className="border-b border-border bg-surface px-4 py-3 shadow-lg md:hidden"
             >
               <div className="flex flex-col gap-1">
-                {NAV_LINKS.map((link) => (
+                {navLinks.map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
@@ -109,7 +120,7 @@ export function SiteHeader() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="mt-2 flex min-h-[44px] items-center justify-center rounded-[var(--radius)] bg-primary px-4 text-sm font-medium text-primary-foreground"
                 >
-                  Khám phá ngay
+                  {messages.header.exploreCta}
                 </a>
               </div>
             </motion.nav>

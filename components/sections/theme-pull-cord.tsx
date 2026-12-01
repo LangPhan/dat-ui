@@ -10,6 +10,7 @@ import {
 } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export const PULL_CORD_REST_LENGTH = 56;
 export const PULL_CORD_ACTUATION_THRESHOLD = 44;
@@ -35,6 +36,7 @@ export function clampPullCordOffset(
 
 export function ThemePullCord() {
   const { colorMode, toggleColorMode } = useKinoTheme();
+  const { messages } = useLocale();
   const dx = useMotionValue(0);
   const dy = useMotionValue(0);
 
@@ -273,10 +275,10 @@ export function ThemePullCord() {
           data-testid="theme-pull-cord"
           aria-label={
             colorMode === 'dark'
-              ? 'Dây kéo chuyển sang chế độ sáng (Kéo xuống hoặc nhấn)'
-              : 'Dây kéo chuyển sang chế độ tối (Kéo xuống hoặc nhấn)'
+              ? messages.pullCord.ariaToLight
+              : messages.pullCord.ariaToDark
           }
-          title="Kéo dây xuống hoặc nhấn để chuyển chế độ Sáng / Tối"
+          title={messages.pullCord.title}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUpOrCancel}
@@ -336,11 +338,11 @@ export function ThemePullCord() {
           >
             {actuatedThisPull || justToggled
               ? colorMode === 'dark'
-                ? 'Đã bật Tối'
-                : 'Đã bật Sáng'
+                ? messages.pullCord.toggledDark
+                : messages.pullCord.toggledLight
               : armed
-                ? 'Thả để giữ!'
-                : 'Kéo dây đổi mode'}
+                ? messages.pullCord.releaseToKeep
+                : messages.pullCord.pullToToggle}
           </span>
         </motion.button>
       </div>

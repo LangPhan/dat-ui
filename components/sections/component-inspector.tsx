@@ -20,6 +20,7 @@ import {
   type RegistryComponentItem,
 } from '@/lib/registry-data';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 import { RegistryDemoRenderer } from '@/components/registry/demo-renderer';
 
 type InspectorTab = 'preview' | 'code' | 'json';
@@ -33,6 +34,7 @@ export function ComponentInspector({
   onClose: () => void;
 }) {
   const { presetId, springTransition } = useKinoTheme();
+  const { locale, messages } = useLocale();
   const [tab, setTab] = React.useState<InspectorTab>('preview');
   const [viewport, setViewport] = React.useState<'desktop' | 'mobile'>('desktop');
   const [pm, setPm] = React.useState<PackageManager>('npm');
@@ -56,8 +58,12 @@ export function ComponentInspector({
   const cliCommand = item ? buildCliCommand(pm, item.slug, 'add') : '';
   const registryJsonString = React.useMemo(() => {
     if (!item) return '';
-    return JSON.stringify(buildRegistryItemJson(item.slug, presetId), null, 2);
-  }, [item, presetId]);
+    return JSON.stringify(buildRegistryItemJson(item.slug, presetId, locale), null, 2);
+  }, [item, presetId, locale]);
+
+  const jsonHref = item
+    ? `/r/${item.slug}.json?preset=${presetId}${locale === 'en' ? '&lang=en' : ''}`
+    : '';
 
   const copyText = async (text: string, target: 'cli' | 'code' | 'json') => {
     try {
@@ -75,7 +81,7 @@ export function ComponentInspector({
         <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
           <motion.button
             type="button"
-            aria-label="Đóng bảng xem chi tiết component"
+            aria-label={messages.inspector.closeOverlayAria}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -86,7 +92,7 @@ export function ComponentInspector({
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={`Chi tiết ${item.title}`}
+            aria-label={`${messages.inspector.dialogAriaPrefix} ${item.title}`}
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -110,7 +116,7 @@ export function ComponentInspector({
               <button
                 type="button"
                 onClick={handleClose}
-                aria-label="Đóng cửa sổ"
+                aria-label={messages.inspector.closeWindowAria}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
               >
                 <X className="h-5 w-5" />
@@ -148,11 +154,11 @@ export function ComponentInspector({
                 >
                   {copiedTarget === 'cli' ? (
                     <>
-                      <Check className="h-3.5 w-3.5" /> Đã chép
+                      <Check className="h-3.5 w-3.5" /> {messages.inspector.copied}
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" /> Chép CLI
+                      <Copy className="h-3.5 w-3.5" /> {messages.inspector.copyCli}
                     </>
                   )}
                 </button>
@@ -161,12 +167,12 @@ export function ComponentInspector({
 
             {/* Tabs & Viewport Switcher */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-2.5 sm:px-6">
-              <div role="tablist" aria-label="Chế độ xem component" className="flex items-center gap-1">
+              <div role="tablist" aria-label={messages.inspector.viewModeTablistAria} className="flex items-center gap-1">
                 {(
                   [
-                    { id: 'preview', label: 'Xem trước', icon: Eye },
-                    { id: 'code', label: 'Mã nguồn TSX', icon: Code2 },
-                    { id: 'json', label: 'Registry JSON', icon: FileJson },
+                    { id: 'preview', label: messages.inspector.tabPreview, icon: Eye },
+                    { id: 'code', label: messages.inspector.tabCode, icon: Code2 },
+                    { id: 'json', label: messages.inspector.tabJson, icon: FileJson },
                   ] as const
                 ).map((entry) => {
                   const Icon = entry.icon;
@@ -204,7 +210,7 @@ export function ComponentInspector({
                     }
                   >
                     <Monitor className="h-3.5 w-3.5" />
-                    Desktop
+                    {messages.inspector.viewportDesktop}
                   </button>
                   <button
                     type="button"
@@ -217,7 +223,7 @@ export function ComponentInspector({
                     }
                   >
                     <Smartphone className="h-3.5 w-3.5" />
-                    Di động (390px)
+                    {messages.inspector.viewportMobile}
                   </button>
                 </div>
               )}
@@ -248,26 +254,26 @@ export function ComponentInspector({
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <div className="rounded-xl border border-border bg-background p-4">
                       <p className="text-xs font-medium text-primary">
-                        Tối ưu di động
+                        {messages.inspector.mobileOptimizationHeading}
                       </p>
                       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                         {item.mobileNote}
                       </p>
                       <p className="mt-3 font-mono text-[11px] text-muted-foreground">
-                        Gói phụ thuộc: {item.dependencies.join(', ')}
+                        {messages.inspector.dependenciesLabel} {item.dependencies.join(', ')}
                       </p>
                     </div>
 
                     <div className="overflow-x-auto rounded-xl border border-border bg-background p-4 md:col-span-2">
                       <p className="mb-2 text-xs font-medium text-foreground">
-                        Thuộc tính chính (Props)
+                        {messages.inspector.propsHeading}
                       </p>
                       <table className="w-full text-left text-xs">
                         <thead className="border-b border-border text-muted-foreground">
                           <tr>
-                            <th className="py-1.5 pr-3 font-medium">Prop</th>
-                            <th className="py-1.5 pr-3 font-medium">Kiểu</th>
-                            <th className="py-1.5 font-medium">Mô tả</th>
+                            <th className="py-1.5 pr-3 font-medium">{messages.inspector.propColName}</th>
+                            <th className="py-1.5 pr-3 font-medium">{messages.inspector.propColType}</th>
+                            <th className="py-1.5 font-medium">{messages.inspector.propColDesc}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border/60">
@@ -304,11 +310,11 @@ export function ComponentInspector({
                     >
                       {copiedTarget === 'code' ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-primary" /> Đã chép mã
+                          <Check className="h-3.5 w-3.5 text-primary" /> {messages.inspector.copiedCode}
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5" /> Sao chép TSX
+                          <Copy className="h-3.5 w-3.5" /> {messages.inspector.copyTsx}
                         </>
                       )}
                     </button>
@@ -323,12 +329,12 @@ export function ComponentInspector({
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <a
-                      href={`/r/${item.slug}.json?preset=${presetId}`}
+                      href={jsonHref}
                       target="_blank"
                       rel="noreferrer"
                       className="font-mono text-xs text-primary underline underline-offset-4"
                     >
-                      /r/{item.slug}.json?preset={presetId}
+                      {jsonHref}
                     </a>
                     <button
                       type="button"
@@ -337,11 +343,11 @@ export function ComponentInspector({
                     >
                       {copiedTarget === 'json' ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-primary" /> Đã chép JSON
+                          <Check className="h-3.5 w-3.5 text-primary" /> {messages.inspector.copiedJson}
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5" /> Sao chép JSON
+                          <Copy className="h-3.5 w-3.5" /> {messages.inspector.copyJson}
                         </>
                       )}
                     </button>

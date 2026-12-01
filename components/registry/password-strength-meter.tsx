@@ -4,10 +4,12 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function PasswordStrengthMeterDemo() {
   const { springTransition } = useKinoTheme();
-  const [pwd, setPwd] = React.useState('Kino@2026!');
+  const { locale } = useLocale();
+  const [pwd, setPwd] = React.useState('DatUI@2026!');
   const [visible, setVisible] = React.useState(false);
 
   const score = React.useMemo(() => {
@@ -19,7 +21,10 @@ export function PasswordStrengthMeterDemo() {
     return s;
   }, [pwd]);
 
-  const labels = ['Chưa đạt', 'Yếu', 'Trung bình', 'Khá mạnh', 'Chuẩn bảo mật cao'];
+  const labels =
+    locale === 'en'
+      ? ['Too short', 'Weak', 'Fair', 'Strong', 'High security']
+      : ['Chưa đạt', 'Yếu', 'Trung bình', 'Khá mạnh', 'Chuẩn bảo mật cao'];
 
   return (
     <div className="flex w-full max-w-[280px] flex-col gap-3 rounded-2xl border border-border bg-surface p-3.5">
@@ -27,14 +32,26 @@ export function PasswordStrengthMeterDemo() {
         <input
           type={visible ? 'text' : 'password'}
           value={pwd}
-          aria-label="Nhập mật khẩu kiểm tra độ mạnh"
+          aria-label={
+            locale === 'en'
+              ? 'Enter password to check strength'
+              : 'Nhập mật khẩu kiểm tra độ mạnh'
+          }
           onChange={(e) => setPwd(e.target.value)}
-          placeholder="Nhập mật khẩu..."
+          placeholder={locale === 'en' ? 'Enter password...' : 'Nhập mật khẩu...'}
           className="w-full bg-transparent font-mono text-xs text-foreground focus:outline-none"
         />
         <button
           type="button"
-          aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+          aria-label={
+            locale === 'en'
+              ? visible
+                ? 'Hide password'
+                : 'Show password'
+              : visible
+                ? 'Ẩn mật khẩu'
+                : 'Hiện mật khẩu'
+          }
           onClick={() => setVisible((v) => !v)}
           className="ml-2 text-muted-foreground hover:text-foreground"
         >
@@ -61,7 +78,7 @@ export function PasswordStrengthMeterDemo() {
       <div className="flex items-center justify-between text-xs">
         <AnimatePresence mode="wait">
           <motion.span
-            key={score}
+            key={`${locale}-${score}`}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}

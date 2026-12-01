@@ -3,8 +3,9 @@
 import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
+import { useLocale } from '@/components/locale-provider';
 
-const ACCORDION_ITEMS = [
+const ACCORDION_ITEMS_VI = [
   {
     id: 'a1',
     title: 'Có dùng được với Tailwind v4 không?',
@@ -17,12 +18,27 @@ const ACCORDION_ITEMS = [
   },
 ];
 
+const ACCORDION_ITEMS_EN = [
+  {
+    id: 'a1',
+    title: 'Does it work with Tailwind v4?',
+    body: 'Fully compatible with Tailwind v4 and semantic CSS variables—no extra plugins required.',
+  },
+  {
+    id: 'a2',
+    title: 'How is mobile performance?',
+    body: 'Animates only transform and opacity with automatic reduced-motion support for steady 60 FPS.',
+  },
+];
+
 export function TactileAccordionDemo() {
+  const { locale } = useLocale();
   const [openId, setOpenId] = React.useState<string | null>('a1');
+  const items = locale === 'en' ? ACCORDION_ITEMS_EN : ACCORDION_ITEMS_VI;
 
   return (
     <div className="w-full max-w-[300px] divide-y divide-border rounded-[var(--radius)] border border-border bg-surface">
-      {ACCORDION_ITEMS.map((item) => {
+      {items.map((item) => {
         const isOpen = openId === item.id;
         return (
           <div key={item.id}>

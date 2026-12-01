@@ -4,29 +4,57 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, Layers, SlidersHorizontal, X } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const ACTIONS = [
+const ACTIONS_VI = [
   { id: 'copy', label: 'Sao chép lệnh CLI', detail: 'npx shadcn add' },
   { id: 'theme', label: 'Áp dụng Preset hiện tại', detail: 'CSS Variables' },
   { id: 'mobile', label: 'Bật chế độ chạm 44px', detail: 'Mobile-first' },
 ];
 
+const ACTIONS_EN = [
+  { id: 'copy', label: 'Copy CLI command', detail: 'npx shadcn add' },
+  { id: 'theme', label: 'Apply active Preset', detail: 'CSS Variables' },
+  { id: 'mobile', label: 'Enable 44px touch targets', detail: 'Mobile-first' },
+];
+
 export function SpringBottomSheetDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [open, setOpen] = React.useState(false);
   const [selectedId, setSelectedId] = React.useState('copy');
+
+  const actions = locale === 'en' ? ACTIONS_EN : ACTIONS_VI;
+  const copy =
+    locale === 'en'
+      ? {
+          selectedLabel: 'Selected action',
+          openBtn: 'Open Bottom Sheet',
+          closeOverlay: 'Close Bottom Sheet overlay',
+          dialogTitle: 'Mobile quick actions',
+          dialogDesc: 'Swipe down or tap an option below.',
+          closeBtn: 'Close options panel',
+        }
+      : {
+          selectedLabel: 'Thao tác đang chọn',
+          openBtn: 'Mở Bottom Sheet',
+          closeOverlay: 'Đóng ngăn kéo Bottom Sheet',
+          dialogTitle: 'Tùy chọn nhanh di động',
+          dialogDesc: 'Vuốt xuống hoặc chạm chọn mục bên dưới.',
+          closeBtn: 'Đóng bảng tùy chọn',
+        };
 
   return (
     <div className="flex w-full flex-col items-center justify-center gap-3">
       <div className="w-full max-w-[260px] rounded-[var(--radius)] border border-border bg-surface p-3.5">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>Thao tác đang chọn</span>
+          <span>{copy.selectedLabel}</span>
           <span className="font-medium text-primary">
-            {ACTIONS.find((a) => a.id === selectedId)?.detail}
+            {actions.find((a) => a.id === selectedId)?.detail}
           </span>
         </div>
         <p className="mt-1.5 text-sm font-medium text-foreground">
-          {ACTIONS.find((a) => a.id === selectedId)?.label}
+          {actions.find((a) => a.id === selectedId)?.label}
         </p>
       </div>
 
@@ -36,7 +64,7 @@ export function SpringBottomSheetDemo() {
         className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius)] bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />
-        Mở Bottom Sheet
+        {copy.openBtn}
       </button>
 
       <AnimatePresence>
@@ -44,7 +72,7 @@ export function SpringBottomSheetDemo() {
           <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
             <motion.button
               type="button"
-              aria-label="Đóng ngăn kéo Bottom Sheet"
+              aria-label={copy.closeOverlay}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -54,7 +82,7 @@ export function SpringBottomSheetDemo() {
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="Tùy chọn nhanh di động"
+              aria-label={copy.dialogTitle}
               initial={{ y: '100%', opacity: 0.7 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: '100%', opacity: 0 }}
@@ -73,15 +101,15 @@ export function SpringBottomSheetDemo() {
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-semibold text-foreground">
-                    Tùy chọn nhanh di động
+                    {copy.dialogTitle}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Vuốt xuống hoặc chạm chọn mục bên dưới.
+                    {copy.dialogDesc}
                   </p>
                 </div>
                 <button
                   type="button"
-                  aria-label="Đóng bảng tùy chọn"
+                  aria-label={copy.closeBtn}
                   onClick={() => setOpen(false)}
                   className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
                 >
@@ -90,7 +118,7 @@ export function SpringBottomSheetDemo() {
               </div>
 
               <div className="space-y-2">
-                {ACTIONS.map((action) => {
+                {actions.map((action) => {
                   const isActive = selectedId === action.id;
                   return (
                     <button

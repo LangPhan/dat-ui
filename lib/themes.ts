@@ -1,3 +1,5 @@
+import type { Locale } from './i18n';
+
 export type ColorMode = 'light' | 'dark';
 
 export type MotionProfileId = 'spring' | 'snappy' | 'gentle' | 'reduced';
@@ -21,6 +23,7 @@ export interface ThemePreset {
   name: string;
   vietnameseName: string;
   description: string;
+  descriptionEn: string;
   swatch: string;
   secondarySwatch: string;
   light: ThemeTokens;
@@ -30,7 +33,9 @@ export interface ThemePreset {
 export interface MotionProfile {
   id: MotionProfileId;
   label: string;
+  labelEn: string;
   description: string;
+  descriptionEn: string;
   stiffness: number;
   damping: number;
   mass: number;
@@ -41,7 +46,9 @@ export const MOTION_PROFILES: Record<MotionProfileId, MotionProfile> = {
   spring: {
     id: 'spring',
     label: 'Mượt (Spring)',
+    labelEn: 'Spring',
     description: 'Cân bằng tự nhiên cho mọi tương tác chạm và kéo.',
+    descriptionEn: 'Natural balance for every tap, swipe, and drag interaction.',
     stiffness: 360,
     damping: 28,
     mass: 0.9,
@@ -50,7 +57,9 @@ export const MOTION_PROFILES: Record<MotionProfileId, MotionProfile> = {
   snappy: {
     id: 'snappy',
     label: 'Nhanh (Snappy)',
+    labelEn: 'Snappy',
     description: 'Phản hồi tức thì <= 160ms cho thao tác tốc độ cao.',
+    descriptionEn: 'Crisp <= 160ms response tuned for high-speed UI controls.',
     stiffness: 520,
     damping: 34,
     mass: 0.75,
@@ -59,7 +68,9 @@ export const MOTION_PROFILES: Record<MotionProfileId, MotionProfile> = {
   gentle: {
     id: 'gentle',
     label: 'Êm (Gentle)',
+    labelEn: 'Gentle',
     description: 'Chuyển động khoan thai, mềm mại cho giao diện đọc.',
+    descriptionEn: 'Soft, unhurried transitions suited for editorial reading.',
     stiffness: 210,
     damping: 26,
     mass: 1.05,
@@ -68,7 +79,9 @@ export const MOTION_PROFILES: Record<MotionProfileId, MotionProfile> = {
   reduced: {
     id: 'reduced',
     label: 'Tối giản',
+    labelEn: 'Reduced',
     description: 'Giảm tối đa chuyển động, thân thiện người dùng nhạy cảm.',
+    descriptionEn: 'Minimal motion profile respectful of motion sensitivity.',
     stiffness: 800,
     damping: 60,
     mass: 0.5,
@@ -77,10 +90,10 @@ export const MOTION_PROFILES: Record<MotionProfileId, MotionProfile> = {
 };
 
 export const RADIUS_OPTIONS = [
-  { label: 'Sắc nét', value: '0.375rem', px: '6px' },
-  { label: 'Cân bằng', value: '0.75rem', px: '12px' },
-  { label: 'Mềm mại', value: '1rem', px: '16px' },
-  { label: 'Bo tròn', value: '1.35rem', px: '22px' },
+  { label: 'Sắc nét', labelEn: 'Sharp', value: '0.375rem', px: '6px' },
+  { label: 'Cân bằng', labelEn: 'Balanced', value: '0.75rem', px: '12px' },
+  { label: 'Mềm mại', labelEn: 'Soft', value: '1rem', px: '16px' },
+  { label: 'Bo tròn', labelEn: 'Rounded', value: '1.35rem', px: '22px' },
 ] as const;
 
 export const THEME_PRESETS: ThemePreset[] = [
@@ -89,6 +102,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     name: 'Indigo Slate',
     vietnameseName: 'Chàm Hiện Đại',
     description: 'Sắc chàm tinh khiết trên nền giấy trắng lạnh, giàu chiều sâu biên tập.',
+    descriptionEn: 'Crisp indigo accents over cool editorial paper with high typographic clarity.',
     swatch: '#4f46e5',
     secondarySwatch: '#eef2ff',
     light: {
@@ -123,6 +137,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     name: 'Emerald Moss',
     vietnameseName: 'Ngọc Bích Rêu',
     description: 'Sắc xanh ngọc dịu mắt, dễ đọc ngoài trời và trên màn hình OLED di động.',
+    descriptionEn: 'Calm emerald tones tuned for outdoor legibility and OLED mobile displays.',
     swatch: '#047857',
     secondarySwatch: '#ecfdf5',
     light: {
@@ -157,6 +172,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     name: 'Amber Atelier',
     vietnameseName: 'Hổ Phách Studio',
     description: 'Tông vàng hổ phách trầm trên nền đá ấm tinh tế, nổi bật nút hành động.',
+    descriptionEn: 'Rich amber highlights set against warm stone surfaces for tactile clarity.',
     swatch: '#b45309',
     secondarySwatch: '#fef3c7',
     light: {
@@ -191,6 +207,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     name: 'Crimson Editorial',
     vietnameseName: 'Đỏ Son Tạp Chí',
     description: 'Điểm nhấn đỏ son sắc sảo chuẩn tạp chí thiết kế, độ tương phản cao.',
+    descriptionEn: 'Sharp editorial crimson accents paired with high-contrast neutral inks.',
     swatch: '#be123c',
     secondarySwatch: '#fff1f2',
     light: {
@@ -225,6 +242,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     name: 'Cobalt Arctic',
     vietnameseName: 'Xanh Đại Dương',
     description: 'Tông xanh biển chuẩn xác cho ứng dụng fintech, dashboard và SaaS.',
+    descriptionEn: 'Precision cobalt blue designed for fintech workflows, dashboards, and SaaS.',
     swatch: '#0369a1',
     secondarySwatch: '#e0f2fe',
     light: {
@@ -259,6 +277,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     name: 'Obsidian Mono',
     vietnameseName: 'Đơn Sắc Tối Giản',
     description: 'Tối giản tuyệt đối theo trường phái Thụy Sĩ, tôn vinh chuyển động và chữ.',
+    descriptionEn: 'Swiss-inspired pure monochrome putting typography and spring motion first.',
     swatch: '#18181b',
     secondarySwatch: '#f4f4f5',
     light: {
@@ -294,8 +313,42 @@ export function getThemePresetById(id: string): ThemePreset {
   return THEME_PRESETS.find((preset) => preset.id === id) ?? THEME_PRESETS[0];
 }
 
-export function generateGlobalsCss(preset: ThemePreset, radius: string): string {
-  return `/* DAT UI Preset: ${preset.name} (${preset.vietnameseName}) */
+export function getThemePresetLabel(
+  preset: ThemePreset,
+  locale: Locale = 'vi'
+): string {
+  return locale === 'en' ? preset.name : preset.vietnameseName;
+}
+
+export function getThemePresetDescription(
+  preset: ThemePreset,
+  locale: Locale = 'vi'
+): string {
+  return locale === 'en' ? preset.descriptionEn : preset.description;
+}
+
+export function getMotionProfileLabel(
+  profile: MotionProfile,
+  locale: Locale = 'vi'
+): string {
+  return locale === 'en' ? profile.labelEn : profile.label;
+}
+
+export function getRadiusOptionLabel(
+  option: (typeof RADIUS_OPTIONS)[number],
+  locale: Locale = 'vi'
+): string {
+  return locale === 'en' ? option.labelEn : option.label;
+}
+
+export function generateGlobalsCss(
+  preset: ThemePreset,
+  radius: string,
+  locale: Locale = 'vi'
+): string {
+  const headerLabel =
+    locale === 'en' ? preset.name : `${preset.name} (${preset.vietnameseName})`;
+  return `/* DAT UI Preset: ${headerLabel} */
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -409,13 +462,17 @@ export function getContrastRatio(hexA: string, hexB: string): number {
   return Math.round(((lighter + 0.05) / (darker + 0.05)) * 10) / 10;
 }
 
-export function buildThemeRegistryJson(preset: ThemePreset, radius: string) {
+export function buildThemeRegistryJson(
+  preset: ThemePreset,
+  radius: string,
+  locale: Locale = 'vi'
+) {
   return {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
     name: `theme-${preset.id}`,
     type: 'registry:style',
     title: `DAT UI Theme — ${preset.name}`,
-    description: preset.description,
+    description: getThemePresetDescription(preset, locale),
     cssVars: {
       theme: {
         radius,

@@ -4,14 +4,35 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 const OTP_LENGTH = 4;
 
 export function AnimatedOtpInputDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [digits, setDigits] = React.useState<string[]>(['4', '8', '', '']);
   const [verified, setVerified] = React.useState(false);
   const inputsRef = React.useRef<Array<HTMLInputElement | null>>([]);
+
+  const copy =
+    locale === 'en'
+      ? {
+          valid: 'Valid OTP code (4829)',
+          prompt: 'Enter 4-digit verification code',
+          digitAriaPrefix: 'OTP digit',
+          fillDemo: 'Fill demo code',
+          clearAria: 'Clear OTP code',
+          clear: 'Clear',
+        }
+      : {
+          valid: 'Mã OTP hợp lệ (4829)',
+          prompt: 'Nhập mã xác thực 4 số',
+          digitAriaPrefix: 'Chữ số OTP thứ',
+          fillDemo: 'Điền mã mẫu',
+          clearAria: 'Xóa mã OTP',
+          clear: 'Xóa',
+        };
 
   const handleDigitChange = (index: number, raw: string) => {
     const clean = raw.replace(/\D/g, '').slice(-1);
@@ -48,12 +69,12 @@ export function AnimatedOtpInputDemo() {
         {verified ? (
           <>
             <CheckCircle2 className="h-4 w-4 text-primary" />
-            <span>Mã OTP hợp lệ (4829)</span>
+            <span>{copy.valid}</span>
           </>
         ) : (
           <>
             <ShieldCheck className="h-4 w-4 text-primary" />
-            <span>Nhập mã xác thực 4 số</span>
+            <span>{copy.prompt}</span>
           </>
         )}
       </div>
@@ -76,7 +97,7 @@ export function AnimatedOtpInputDemo() {
               inputMode="numeric"
               maxLength={1}
               value={digit}
-              aria-label={`Chữ số OTP thứ ${idx + 1}`}
+              aria-label={`${copy.digitAriaPrefix} ${idx + 1}`}
               onChange={(e) => handleDigitChange(idx, e.target.value)}
               onKeyDown={(e) => handleKeyDown(idx, e)}
               className={`h-12 w-11 rounded-[var(--radius)] border text-center font-mono text-lg font-semibold tabular-nums transition-colors focus:border-primary focus:outline-none ${
@@ -95,16 +116,16 @@ export function AnimatedOtpInputDemo() {
           onClick={fillDemoCode}
           className="inline-flex min-h-[36px] items-center rounded-[var(--radius)] bg-primary px-3 text-xs font-medium text-primary-foreground"
         >
-          Điền mã mẫu
+          {copy.fillDemo}
         </button>
         <button
           type="button"
           onClick={clearCode}
-          aria-label="Xóa mã OTP"
+          aria-label={copy.clearAria}
           className="inline-flex min-h-[36px] items-center gap-1 rounded-[var(--radius)] border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-surface-muted"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Xóa
+          {copy.clear}
         </button>
       </div>
     </div>

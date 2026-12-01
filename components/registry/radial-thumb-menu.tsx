@@ -4,24 +4,42 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Bookmark, Copy, Share2, Sparkles } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const RADIAL_ITEMS = [
+const RADIAL_ITEMS_VI = [
   { id: 'copy', label: 'Sao chép', icon: Copy, x: -58, y: -42 },
   { id: 'save', label: 'Lưu mẫu', icon: Bookmark, x: 0, y: -64 },
   { id: 'share', label: 'Chia sẻ', icon: Share2, x: 58, y: -42 },
 ];
 
+const RADIAL_ITEMS_EN = [
+  { id: 'copy', label: 'Copy', icon: Copy, x: -58, y: -42 },
+  { id: 'save', label: 'Save', icon: Bookmark, x: 0, y: -64 },
+  { id: 'share', label: 'Share', icon: Share2, x: 58, y: -42 },
+];
+
 export function RadialThumbMenuDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [open, setOpen] = React.useState(false);
-  const [picked, setPicked] = React.useState('Chạm tâm để bung quạt ngón cái');
+  const [pickedId, setPickedId] = React.useState<string | null>(null);
+
+  const items = locale === 'en' ? RADIAL_ITEMS_EN : RADIAL_ITEMS_VI;
+  const pickedItem = items.find((i) => i.id === pickedId);
+  const statusText = pickedItem
+    ? locale === 'en'
+      ? `Selected: ${pickedItem.label}`
+      : `Đã chọn: ${pickedItem.label}`
+    : locale === 'en'
+      ? 'Tap center to fan out thumb arc'
+      : 'Chạm tâm để bung quạt ngón cái';
 
   return (
     <div className="flex w-full max-w-[270px] flex-col items-center gap-4">
       <div className="relative flex h-28 w-full items-end justify-center pb-1">
         <AnimatePresence>
           {open &&
-            RADIAL_ITEMS.map((item) => {
+            items.map((item) => {
               const Icon = item.icon;
               return (
                 <motion.button
@@ -33,7 +51,7 @@ export function RadialThumbMenuDemo() {
                   exit={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
                   transition={springTransition}
                   onClick={() => {
-                    setPicked(`Đã chọn: ${item.label}`);
+                    setPickedId(item.id);
                     setOpen(false);
                   }}
                   className="absolute bottom-2 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-sm hover:border-primary hover:text-primary"
@@ -47,7 +65,9 @@ export function RadialThumbMenuDemo() {
         <motion.button
           type="button"
           aria-expanded={open}
-          aria-label="Mở menu quạt vòng cung"
+          aria-label={
+            locale === 'en' ? 'Open radial arc menu' : 'Mở menu quạt vòng cung'
+          }
           onClick={() => setOpen((v) => !v)}
           whileTap={{ scale: 0.9 }}
           transition={springTransition}
@@ -57,7 +77,7 @@ export function RadialThumbMenuDemo() {
         </motion.button>
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">{picked}</p>
+      <p className="text-center text-xs text-muted-foreground">{statusText}</p>
     </div>
   );
 }

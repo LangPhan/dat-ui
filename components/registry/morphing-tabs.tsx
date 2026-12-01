@@ -3,8 +3,9 @@
 import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const TABS = [
+const TABS_VI = [
   {
     id: 'motion',
     label: 'Chuyển động',
@@ -22,19 +23,39 @@ const TABS = [
   },
 ];
 
+const TABS_EN = [
+  {
+    id: 'motion',
+    label: 'Motion',
+    detail: 'Uses layoutId to glide the active pill at 60 FPS without layout thrash.',
+  },
+  {
+    id: 'touch',
+    label: 'Mobile',
+    detail: 'Minimum 44px touch height makes one-handed thumb taps effortless.',
+  },
+  {
+    id: 'tokens',
+    label: 'Presets',
+    detail: 'Inherits semantic --surface and --primary CSS tokens automatically.',
+  },
+];
+
 export function MorphingTabsDemo({ instanceId = 'card' }: { instanceId?: string }) {
   const { springTransition } = useKinoTheme();
-  const [activeId, setActiveId] = React.useState(TABS[0].id);
-  const current = TABS.find((tab) => tab.id === activeId) ?? TABS[0];
+  const { locale } = useLocale();
+  const [activeId, setActiveId] = React.useState('motion');
+  const tabs = locale === 'en' ? TABS_EN : TABS_VI;
+  const current = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
 
   return (
     <div className="w-full max-w-[300px] space-y-3">
       <div
         role="tablist"
-        aria-label="Tính năng Morphing Tabs"
+        aria-label={locale === 'en' ? 'Morphing Tabs features' : 'Tính năng Morphing Tabs'}
         className="relative flex w-full items-center gap-1 rounded-[var(--radius)] border border-border bg-surface-muted p-1"
       >
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const isSelected = tab.id === activeId;
           return (
             <button
@@ -62,7 +83,7 @@ export function MorphingTabsDemo({ instanceId = 'card' }: { instanceId?: string 
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={current.id}
+          key={`${locale}-${current.id}`}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}

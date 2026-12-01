@@ -3,11 +3,13 @@
 import * as React from 'react';
 import { motion } from 'motion/react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 const MILESTONES = [25, 68, 92, 100];
 
 export function RadialProgressRingDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [percent, setPercent] = React.useState(68);
 
   return (
@@ -40,7 +42,9 @@ export function RadialProgressRingDemo() {
           <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">
             {percent}%
           </span>
-          <span className="text-[11px] text-muted-foreground">Hoàn thành</span>
+          <span className="text-[11px] text-muted-foreground">
+            {locale === 'en' ? 'Complete' : 'Hoàn thành'}
+          </span>
         </div>
       </div>
 

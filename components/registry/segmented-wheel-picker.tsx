@@ -4,11 +4,13 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Clock } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 const TIME_SLOTS = ['09:00', '10:30', '14:00', '16:30', '19:00'];
 
 export function SegmentedWheelPickerDemo({ instanceId = 'wheel' }: { instanceId?: string }) {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [activeSlot, setActiveSlot] = React.useState('14:00');
 
   return (
@@ -16,7 +18,7 @@ export function SegmentedWheelPickerDemo({ instanceId = 'wheel' }: { instanceId?
       <div className="flex items-center justify-between text-xs">
         <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
           <Clock className="h-3.5 w-3.5 text-primary" />
-          Chọn khung giờ hẹn
+          {locale === 'en' ? 'Choose a time slot' : 'Chọn khung giờ hẹn'}
         </span>
         <span className="font-mono font-semibold tabular-nums text-primary">
           {activeSlot}
@@ -25,7 +27,7 @@ export function SegmentedWheelPickerDemo({ instanceId = 'wheel' }: { instanceId?
 
       <div
         role="radiogroup"
-        aria-label="Khung giờ hẹn"
+        aria-label={locale === 'en' ? 'Appointment time slot' : 'Khung giờ hẹn'}
         className="flex items-center gap-1 overflow-x-auto rounded-xl bg-surface-muted p-1"
       >
         {TIME_SLOTS.map((slot) => {
@@ -55,7 +57,15 @@ export function SegmentedWheelPickerDemo({ instanceId = 'wheel' }: { instanceId?
       </div>
 
       <p className="text-[11px] text-muted-foreground">
-        Khung giờ <strong className="font-medium text-foreground">{activeSlot}</strong> sẵn sàng xác nhận tức thì trên di động.
+        {locale === 'en' ? (
+          <>
+            Slot <strong className="font-medium text-foreground">{activeSlot}</strong> is ready for instant mobile confirmation.
+          </>
+        ) : (
+          <>
+            Khung giờ <strong className="font-medium text-foreground">{activeSlot}</strong> sẵn sàng xác nhận tức thì trên di động.
+          </>
+        )}
       </p>
     </div>
   );

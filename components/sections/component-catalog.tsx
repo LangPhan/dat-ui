@@ -4,23 +4,44 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Code2, Search } from 'lucide-react';
 import {
-  CATEGORY_OPTIONS,
   REGISTRY_COMPONENTS,
   filterComponents,
+  getCategoryOptions,
+  getLocalizedComponent,
   type ComponentCategory,
-  type RegistryComponentItem,
 } from '@/lib/registry-data';
+import { useLocale } from '@/components/locale-provider';
 import { RegistryDemoRenderer } from '@/components/registry/demo-renderer';
 import { ComponentInspector } from './component-inspector';
 
 export function ComponentCatalog() {
+  const { locale, messages } = useLocale();
   const [category, setCategory] = React.useState<ComponentCategory>('all');
   const [query, setQuery] = React.useState('');
-  const [activeItem, setActiveItem] = React.useState<RegistryComponentItem | null>(null);
+  const [activeSlug, setActiveSlug] = React.useState<string | null>(null);
+
+  const categoryOptions = React.useMemo(
+    () => getCategoryOptions(locale),
+    [locale]
+  );
+
+  const localizedComponents = React.useMemo(
+    () =>
+      REGISTRY_COMPONENTS.map((item) => getLocalizedComponent(item, locale)),
+    [locale]
+  );
 
   const visibleItems = React.useMemo(
-    () => filterComponents(REGISTRY_COMPONENTS, category, query),
-    [category, query]
+    () => filterComponents(localizedComponents, category, query),
+    [localizedComponents, category, query]
+  );
+
+  const activeItem = React.useMemo(
+    () =>
+      activeSlug
+        ? localizedComponents.find((item) => item.slug === activeSlug) ?? null
+        : null,
+    [localizedComponents, activeSlug]
   );
 
   return (
@@ -29,13 +50,15 @@ export function ComponentCatalog() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             <p className="text-xs font-medium text-primary">
-              Danh mục tương tác trực tiếp
+              {messages.catalog.eyebrow}
             </p>
             <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl text-balance">
-              Trải nghiệm ngay {REGISTRY_COMPONENTS.length} Component Motion
+              {messages.catalog.headingPrefix}
+              {REGISTRY_COMPONENTS.length}
+              {messages.catalog.headingSuffix}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Chạm, kéo hoặc bấm trực tiếp vào từng khối bên dưới. Mở bất kỳ thẻ nào để xem mã nguồn TSX, khung di động 390px và JSON chuẩn shadcn Registry.
+              {messages.catalog.description}
             </p>
           </div>
 
@@ -47,18 +70,18 @@ export function ComponentCatalog() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                aria-label="Tìm kiếm component"
-                placeholder="Tìm component..."
+                aria-label={messages.catalog.searchAria}
+                placeholder={messages.catalog.searchPlaceholder}
                 className="h-11 w-full rounded-[var(--radius)] border border-border bg-surface pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:w-52"
               />
             </div>
 
             <div
               role="tablist"
-              aria-label="Lọc theo nhóm component"
+              aria-label={messages.catalog.categoryTablistAria}
               className="flex items-center gap-1 overflow-x-auto rounded-[var(--radius)] border border-border bg-surface-muted p-1"
             >
-              {CATEGORY_OPTIONS.map((option) => {
+              {categoryOptions.map((option) => {
                 const isSelected = category === option.id;
                 return (
                   <button
@@ -85,7 +108,9 @@ export function ComponentCatalog() {
         {visibleItems.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-border bg-surface p-10 text-center">
             <p className="text-sm font-medium text-foreground">
-              Không tìm thấy component phù hợp với &ldquo;{query}&rdquo;.
+              {messages.catalog.emptyPrefix}
+              {query}
+              {messages.catalog.emptySuffix}
             </p>
             <button
               type="button"
@@ -95,7 +120,7 @@ export function ComponentCatalog() {
               }}
               className="mt-4 inline-flex min-h-[42px] items-center rounded-[var(--radius)] bg-primary px-4 text-xs font-medium text-primary-foreground"
             >
-              Hiển thị tất cả component
+              {messages.catalog.showAllCta}
             </button>
           </div>
         ) : (
@@ -135,11 +160,11 @@ export function ComponentCatalog() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => setActiveItem(item)}
+                      onClick={() => setActiveSlug(item.slug)}
                       className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-[var(--radius)] border border-border bg-background px-3.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-surface-muted whitespace-nowrap"
                     >
                       <Code2 className="h-3.5 w-3.5 text-primary" />
-                      Xem mã &amp; Cài đặt
+                      {messages.catalog.viewCodeAndInstall}
                     </button>
                   </div>
                 </div>
@@ -153,22 +178,23 @@ export function ComponentCatalog() {
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
             <div>
               <h3 className="text-base font-semibold text-foreground">
-                Mục lục nhanh DAT UI Registry
+                {messages.catalog.quickJumpTitle}
               </h3>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Chọn trực tiếp bất kỳ component nào để mở mã nguồn TSX, khung di động và JSON Registry.
+                {messages.catalog.quickJumpDescription}
               </p>
             </div>
             <span className="font-mono text-xs tabular-nums text-muted-foreground">
-              {REGISTRY_COMPONENTS.length} mục sẵn sàng CLI
+              {REGISTRY_COMPONENTS.length}
+              {messages.catalog.quickJumpCountSuffix}
             </span>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {REGISTRY_COMPONENTS.map((entry) => (
+            {localizedComponents.map((entry) => (
               <button
                 key={entry.slug}
                 type="button"
-                onClick={() => setActiveItem(entry)}
+                onClick={() => setActiveSlug(entry.slug)}
                 className="flex min-h-[44px] items-center justify-between gap-2 rounded-[var(--radius)] border border-border/80 bg-background px-3.5 py-2 text-left text-xs transition-colors hover:border-primary/50 hover:bg-surface-muted"
               >
                 <span className="truncate font-medium text-foreground">
@@ -183,7 +209,7 @@ export function ComponentCatalog() {
         </div>
       </div>
 
-      <ComponentInspector item={activeItem} onClose={() => setActiveItem(null)} />
+      <ComponentInspector item={activeItem} onClose={() => setActiveSlug(null)} />
     </section>
   );
 }

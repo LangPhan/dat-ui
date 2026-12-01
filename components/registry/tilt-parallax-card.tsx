@@ -4,10 +4,25 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Layers, Sparkles } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function TiltParallaxCardDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [tilt, setTilt] = React.useState({ rx: 0, ry: 0 });
+
+  const presets =
+    locale === 'en'
+      ? [
+          { label: 'Left', rx: 6, ry: -12 },
+          { label: 'Center', rx: 0, ry: 0 },
+          { label: 'Right', rx: -6, ry: 12 },
+        ]
+      : [
+          { label: 'Trái', rx: 6, ry: -12 },
+          { label: 'Giữa', rx: 0, ry: 0 },
+          { label: 'Phải', rx: -6, ry: 12 },
+        ];
 
   return (
     <div className="flex w-full max-w-[270px] flex-col items-center gap-3 [perspective:800px]">
@@ -31,7 +46,7 @@ export function TiltParallaxCardDemo() {
           <Sparkles className="h-3.5 w-3.5 text-primary" />
         </div>
         <p className="mt-3 font-serif text-lg font-medium text-foreground">
-          Chiều sâu nghiêng 3D
+          {locale === 'en' ? '3D Tilt Depth' : 'Chiều sâu nghiêng 3D'}
         </p>
         <p className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">
           X: {Math.round(tilt.rx)}° · Y: {Math.round(tilt.ry)}°
@@ -39,11 +54,7 @@ export function TiltParallaxCardDemo() {
       </motion.div>
 
       <div className="flex items-center gap-1.5">
-        {[
-          { label: 'Trái', rx: 6, ry: -12 },
-          { label: 'Giữa', rx: 0, ry: 0 },
-          { label: 'Phải', rx: -6, ry: 12 },
-        ].map((preset) => (
+        {presets.map((preset) => (
           <button
             key={preset.label}
             type="button"

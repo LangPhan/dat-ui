@@ -12,17 +12,18 @@ import {
   Terminal,
 } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
-import { THEME_PRESETS } from '@/lib/themes';
+import { useLocale } from '@/components/locale-provider';
+import { THEME_PRESETS, getThemePresetLabel } from '@/lib/themes';
 import {
   REGISTRY_COMPONENTS,
   buildCliCommand,
   type PackageManager,
 } from '@/lib/registry-data';
 
-const HERO_WORDS = ['chuyển động', 'tương tác', 'di động'];
 const PACKAGE_MANAGERS: PackageManager[] = ['npm', 'pnpm', 'yarn', 'bun'];
 
 function FlankingPreviewWall({ side }: { side: 'left' | 'right' }) {
+  const { messages } = useLocale();
   const maskClass =
     side === 'left'
       ? '[mask-image:linear-gradient(to_right,black_38%,transparent_98%)]'
@@ -89,7 +90,7 @@ function FlankingPreviewWall({ side }: { side: 'left' | 'right' }) {
             <div className="h-16 rounded-xl bg-primary p-3 text-primary-foreground">
               <div className="h-2 w-14 rounded bg-primary-foreground/50" />
               <div className="mt-4 font-mono text-xs font-semibold tabular-nums">
-                24.800.000 ₫
+                {messages.hero.flankingWalletBalance}
               </div>
             </div>
           </div>
@@ -110,7 +111,7 @@ function FlankingPreviewWall({ side }: { side: 'left' | 'right' }) {
               Number Ticker
             </div>
             <div className="font-mono text-xl font-semibold tabular-nums text-foreground">
-              12.840
+              {messages.hero.flankingTickerValue}
             </div>
             <div className="mt-2 h-1.5 w-24 rounded-full bg-primary/30" />
           </div>
@@ -123,18 +124,30 @@ function FlankingPreviewWall({ side }: { side: 'left' | 'right' }) {
 export function HeroSection() {
   const { presetId, setPresetId, colorMode, toggleColorMode, springTransition } =
     useKinoTheme();
+  const { locale, messages } = useLocale();
   const [wordIndex, setWordIndex] = React.useState(0);
   const [slugIndex, setSlugIndex] = React.useState(0);
   const [pm, setPm] = React.useState<PackageManager>('npm');
   const [copied, setCopied] = React.useState(false);
 
+  const heroWords = messages.hero.headlineRotatingWords;
+  const longestHeroWord = React.useMemo(
+    () =>
+      heroWords.reduce(
+        (longest, current) =>
+          current.length > longest.length ? current : longest,
+        heroWords[0]
+      ),
+    [heroWords]
+  );
+
   React.useEffect(() => {
     const timer = setInterval(() => {
-      setWordIndex((prev) => (prev + 1) % HERO_WORDS.length);
+      setWordIndex((prev) => (prev + 1) % heroWords.length);
       setSlugIndex((prev) => (prev + 1) % REGISTRY_COMPONENTS.length);
     }, 3400);
     return () => clearInterval(timer);
-  }, []);
+  }, [heroWords.length]);
 
   const activeSlug = REGISTRY_COMPONENTS[slugIndex].slug;
   const cliCommand = buildCliCommand(pm, activeSlug, 'add');
@@ -160,14 +173,16 @@ export function HeroSection() {
         {/* Center Editorial Column */}
         <div className="mx-auto flex w-full min-w-0 max-w-2xl flex-1 flex-col items-center text-center">
           <p className="max-w-full text-xs font-medium tracking-normal text-muted-foreground sm:text-sm">
-            DAT UI <span aria-hidden="true">·</span> Bộ shadcn/ui Registry tích hợp Motion &amp; Preset màu
+            {messages.hero.eyebrow}
           </p>
 
           <h1
             data-testid="hero-headline"
             className="mt-4 flex w-full max-w-2xl flex-col items-center font-serif text-[1.75rem] font-medium leading-[1.15] tracking-tight text-foreground sm:mt-5 sm:text-5xl lg:text-[3.35rem]"
           >
-            <span className="block whitespace-nowrap">Xây dựng giao diện</span>
+            <span className="block whitespace-nowrap">
+              {messages.hero.headlineLine1}
+            </span>
             <span className="mt-1.5 flex items-center justify-center gap-2 whitespace-nowrap sm:mt-2 sm:gap-3">
               <span
                 data-testid="hero-rotating-word-slot"
@@ -178,35 +193,45 @@ export function HeroSection() {
                   aria-hidden="true"
                   className="pointer-events-none invisible col-start-1 row-start-1 select-none whitespace-nowrap"
                 >
-                  chuyển động
+                  {longestHeroWord}
                 </span>
                 <AnimatePresence initial={false}>
                   <motion.span
-                    key={HERO_WORDS[wordIndex]}
+                    key={heroWords[wordIndex]}
                     initial={{ opacity: 0, y: '80%' }}
                     animate={{ opacity: 1, y: '0%' }}
                     exit={{ opacity: 0, y: '-80%' }}
                     transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                     className="col-start-1 row-start-1 inline-block whitespace-nowrap"
                   >
-                    {HERO_WORDS[wordIndex]}
+                    {heroWords[wordIndex]}
                   </motion.span>
                 </AnimatePresence>
               </span>
-              <span className="whitespace-nowrap">mượt mà.</span>
+              <span className="whitespace-nowrap">
+                {messages.hero.headlineSuffix}
+              </span>
             </span>
           </h1>
 
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-base">
-            Bộ component React chuẩn <strong className="font-medium text-foreground">shadcn CLI Registry</strong>,
-            tinh chỉnh chuyển động bằng <strong className="font-medium text-foreground">Motion</strong>, đi kèm 6 bộ
-            preset màu chuẩn tương phản và tối ưu thao tác cảm ứng trên thiết bị di động.
+            {messages.hero.descriptionBeforeShadcn}
+            <strong className="font-medium text-foreground">
+              shadcn CLI Registry
+            </strong>
+            {messages.hero.descriptionBetween}
+            <strong className="font-medium text-foreground">Motion</strong>
+            {messages.hero.descriptionAfterMotion}
           </p>
 
           {/* Interactive CLI Command Box */}
           <div className="mt-7 w-full min-w-0 max-w-xl overflow-hidden rounded-[var(--radius)] border border-border bg-surface p-2 shadow-xs sm:mt-8">
             <div className="flex items-center justify-between gap-2 border-b border-border/70 px-1.5 pb-2">
-              <div className="flex items-center gap-1" role="tablist" aria-label="Trình quản lý gói">
+              <div
+                className="flex items-center gap-1"
+                role="tablist"
+                aria-label={messages.hero.packageManagerAria}
+              >
                 {PACKAGE_MANAGERS.map((manager) => (
                   <button
                     key={manager}
@@ -237,18 +262,18 @@ export function HeroSection() {
               <button
                 type="button"
                 onClick={handleCopy}
-                aria-label="Sao chép lệnh cài đặt CLI"
+                aria-label={messages.hero.copyCliAria}
                 className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted whitespace-nowrap"
               >
                 {copied ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-primary" />
-                    Đã chép
+                    {messages.hero.copied}
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Chép
+                    {messages.hero.copy}
                   </>
                 )}
               </button>
@@ -261,7 +286,7 @@ export function HeroSection() {
               href="#components"
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius)] bg-primary px-5 text-sm font-medium text-primary-foreground shadow-xs transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
             >
-              Trải nghiệm Components
+              {messages.hero.primaryCta}
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
@@ -269,27 +294,28 @@ export function HeroSection() {
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius)] border border-border bg-surface px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted whitespace-nowrap shrink-0"
             >
               <Palette className="h-4 w-4 text-primary" />
-              Tùy chỉnh Preset màu
+              {messages.hero.secondaryCta}
             </a>
           </div>
 
           {/* Quick Live Theme Preset & Dark Mode Toolbar */}
           <div
-            aria-label="Chọn nhanh bảng màu và giao diện"
+            aria-label={messages.hero.quickToolbarAria}
             className="mt-7 flex w-full max-w-xl flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-border bg-surface px-3 py-2.5 sm:mt-8 sm:w-auto sm:gap-3 sm:px-4"
           >
             <span className="text-xs font-medium text-muted-foreground">
-              Thử nhanh preset:
+              {messages.hero.quickPresetLabel}
             </span>
             <div className="flex items-center gap-1">
               {THEME_PRESETS.map((preset) => {
                 const isSelected = preset.id === presetId;
+                const presetLabel = getThemePresetLabel(preset, locale);
                 return (
                   <motion.button
                     key={preset.id}
                     type="button"
                     onClick={() => setPresetId(preset.id)}
-                    aria-label={`Chọn preset màu ${preset.vietnameseName}`}
+                    aria-label={`${messages.hero.selectPresetAriaPrefix} ${presetLabel}`}
                     aria-pressed={isSelected}
                     whileTap={{ scale: 0.9 }}
                     transition={springTransition}
@@ -316,18 +342,22 @@ export function HeroSection() {
             <button
               type="button"
               onClick={toggleColorMode}
-              aria-label={colorMode === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              aria-label={
+                colorMode === 'dark'
+                  ? messages.hero.switchToLightAria
+                  : messages.hero.switchToDarkAria
+              }
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-surface-muted px-3 text-xs font-medium text-foreground transition-colors hover:bg-border/60 whitespace-nowrap"
             >
               {colorMode === 'dark' ? (
                 <>
                   <Sun className="h-3.5 w-3.5 text-primary" />
-                  Chế độ sáng
+                  {messages.hero.lightModeLabel}
                 </>
               ) : (
                 <>
                   <Moon className="h-3.5 w-3.5 text-primary" />
-                  Chế độ tối
+                  {messages.hero.darkModeLabel}
                 </>
               )}
             </button>

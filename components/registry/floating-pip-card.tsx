@@ -4,9 +4,11 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Maximize2, Minimize2, Sparkles } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function FloatingPipCardDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [corner, setCorner] = React.useState<'tl' | 'tr' | 'bl' | 'br'>('br');
   const [expanded, setExpanded] = React.useState(false);
 
@@ -32,7 +34,7 @@ export function FloatingPipCardDemo() {
                   : 'border border-border bg-surface text-muted-foreground'
               }`}
             >
-              Góc {pos.toUpperCase()}
+              {locale === 'en' ? `Corner ${pos.toUpperCase()}` : `Góc ${pos.toUpperCase()}`}
             </button>
           ))}
         </div>
@@ -50,14 +52,22 @@ export function FloatingPipCardDemo() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-[11px] font-semibold text-foreground">
-                Kino PiP
+                DAT PiP
               </p>
               <p className="font-mono text-[10px] text-primary">60 FPS</p>
             </div>
           </div>
           <button
             type="button"
-            aria-label={expanded ? 'Thu nhỏ thẻ PiP' : 'Phóng to thẻ PiP'}
+            aria-label={
+              locale === 'en'
+                ? expanded
+                  ? 'Collapse PiP card'
+                  : 'Expand PiP card'
+                : expanded
+                  ? 'Thu nhỏ thẻ PiP'
+                  : 'Phóng to thẻ PiP'
+            }
             onClick={() => setExpanded((v) => !v)}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground"
           >

@@ -4,10 +4,29 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle2, CloudUpload, Loader2, RotateCcw } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function MorphingUploadDropzoneDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [phase, setPhase] = React.useState<'idle' | 'uploading' | 'done'>('idle');
+
+  const copy =
+    locale === 'en'
+      ? {
+          prompt: 'Upload theme.json configuration',
+          chooseFile: 'Choose sample file',
+          syncing: 'Syncing design tokens...',
+          done: 'Uploaded theme-indigo.json (4.2 KB)',
+          another: 'Upload another file',
+        }
+      : {
+          prompt: 'Tải lên cấu hình theme.json',
+          chooseFile: 'Chọn tệp mẫu',
+          syncing: 'Đang đồng bộ token...',
+          done: 'Đã tải theme-indigo.json (4.2 KB)',
+          another: 'Tải tệp khác',
+        };
 
   const triggerUpload = () => {
     if (phase === 'uploading') return;
@@ -33,14 +52,14 @@ export function MorphingUploadDropzoneDemo() {
             >
               <CloudUpload className="h-6 w-6 text-primary" />
               <p className="text-xs font-medium text-foreground">
-                Tải lên cấu hình theme.json
+                {copy.prompt}
               </p>
               <button
                 type="button"
                 onClick={triggerUpload}
                 className="min-h-[34px] rounded-lg bg-primary px-3.5 text-xs font-medium text-primary-foreground"
               >
-                Chọn tệp mẫu
+                {copy.chooseFile}
               </button>
             </motion.div>
           )}
@@ -54,7 +73,7 @@ export function MorphingUploadDropzoneDemo() {
               className="flex w-full flex-col items-center gap-2"
             >
               <Loader2 className="h-5 w-5 animate-spin text-primary" />
-              <p className="text-xs font-medium text-foreground">Đang đồng bộ token...</p>
+              <p className="text-xs font-medium text-foreground">{copy.syncing}</p>
               <div className="h-1.5 w-44 overflow-hidden rounded-full bg-surface-muted">
                 <motion.div
                   initial={{ scaleX: 0.15 }}
@@ -77,14 +96,14 @@ export function MorphingUploadDropzoneDemo() {
             >
               <CheckCircle2 className="h-6 w-6 text-primary" />
               <p className="text-xs font-semibold text-foreground">
-                Đã tải theme-indigo.json (4.2 KB)
+                {copy.done}
               </p>
               <button
                 type="button"
                 onClick={() => setPhase('idle')}
                 className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-surface-muted"
               >
-                <RotateCcw className="h-3 w-3" /> Tải tệp khác
+                <RotateCcw className="h-3 w-3" /> {copy.another}
               </button>
             </motion.div>
           )}

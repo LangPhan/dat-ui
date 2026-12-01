@@ -4,12 +4,33 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Check, Fingerprint, RotateCcw } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function HoldToConfirmDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [holding, setHolding] = React.useState(false);
   const [confirmed, setConfirmed] = React.useState(false);
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const copy =
+    locale === 'en'
+      ? {
+          unlocked: 'Security unlocked',
+          holding: 'Keep holding...',
+          idle: 'Hold to unlock',
+          hintConfirmed: 'Verification complete',
+          hintIdle: 'Tap or hold 0.9s',
+          reset: 'Reset',
+        }
+      : {
+          unlocked: 'Đã mở khóa bảo mật',
+          holding: 'Giữ thêm chút nữa...',
+          idle: 'Nhấn giữ để mở khóa',
+          hintConfirmed: 'Hoàn tất xác thực',
+          hintIdle: 'Chạm hoặc giữ 0.9s',
+          reset: 'Đặt lại',
+        };
 
   const startHold = () => {
     if (confirmed) return;
@@ -65,19 +86,19 @@ export function HoldToConfirmDemo() {
           {confirmed ? (
             <>
               <Check className="h-4 w-4" />
-              Đã mở khóa bảo mật
+              {copy.unlocked}
             </>
           ) : (
             <>
               <Fingerprint className="h-4 w-4 text-primary" />
-              {holding ? 'Giữ thêm chút nữa...' : 'Nhấn giữ để mở khóa'}
+              {holding ? copy.holding : copy.idle}
             </>
           )}
         </span>
       </motion.button>
 
       <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-        <span>{confirmed ? 'Hoàn tất xác thực' : 'Chạm hoặc giữ 0.9s'}</span>
+        <span>{confirmed ? copy.hintConfirmed : copy.hintIdle}</span>
         {confirmed && (
           <button
             type="button"
@@ -85,7 +106,7 @@ export function HoldToConfirmDemo() {
             className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
           >
             <RotateCcw className="h-3 w-3" />
-            Đặt lại
+            {copy.reset}
           </button>
         )}
       </div>

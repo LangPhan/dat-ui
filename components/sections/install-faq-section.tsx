@@ -4,79 +4,13 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, ChevronDown, Copy, Terminal } from 'lucide-react';
 import { buildCliCommand, type PackageManager } from '@/lib/registry-data';
-
-type FaqGroupId = 'setup' | 'theming' | 'mobile';
+import { useLocale } from '@/components/locale-provider';
+import type { FaqGroupId } from '@/lib/messages';
 
 const PACKAGE_MANAGERS: PackageManager[] = ['npm', 'pnpm', 'yarn', 'bun'];
 
-const FAQ_GROUPS: {
-  id: FaqGroupId;
-  label: string;
-  items: { num: string; tag: string; q: string; a: string }[];
-}[] = [
-  {
-    id: 'setup',
-    label: 'Cài đặt & CLI',
-    items: [
-      {
-        num: '01',
-        tag: 'shadcn Registry',
-        q: 'Làm sao để thêm bộ component DAT UI vào dự án Next.js?',
-        a: 'Khởi tạo shadcn một lần bằng lệnh init, sau đó đăng ký nguồn @dat-ui trong components.json. Từ đó bạn chỉ cần chạy "npx shadcn@latest add @dat-ui/swipe-card-stack" để tải thẳng mã nguồn TypeScript vào thư mục components của bạn.',
-      },
-      {
-        num: '02',
-        tag: 'Không cần cài đặt trước',
-        q: 'Có thể cài lẻ từng component trực tiếp qua URL JSON không?',
-        a: 'Hoàn toàn được. Mỗi component đều có endpoint JSON trực tiếp tại /r/<ten-component>.json theo chuẩn chính thức của shadcn/ui Registry (ví dụ: /r/swipe-card-stack.json).',
-      },
-      {
-        num: '03',
-        tag: 'Kết hợp Avara UI',
-        q: 'Có thể dùng chung @dat-ui với @avara-ui trong cùng dự án không?',
-        a: 'Có. Trong tệp components.json, mục "registries" hỗ trợ khai báo song song cả @dat-ui và @avara-ui mà không xung đột CSS variables hay tên tệp.',
-      },
-    ],
-  },
-  {
-    id: 'theming',
-    label: 'Preset màu & Theme',
-    items: [
-      {
-        num: '01',
-        tag: 'Tailwind CSS v4',
-        q: 'Bộ preset màu hoạt động như thế nào với chế độ Sáng/Tối?',
-        a: 'DAT UI sử dụng biến ngữ nghĩa (--background, --surface, --primary, --accent-soft) cùng chỉ thị @custom-variant dark trong Tailwind v4. Đổi class .dark trên thẻ html sẽ chuyển màu mượt mà không bị lỗi tương phản.',
-      },
-      {
-        num: '02',
-        tag: 'Tùy biến thương hiệu',
-        q: 'Tôi có thể chỉnh màu chủ đạo riêng ngoài 6 preset sẵn có không?',
-        a: 'Có. Vì toàn bộ component đọc biến CSS chuẩn, bạn chỉ cần sửa giá trị --primary và --accent-soft trong app/globals.css là mọi nút bấm, tab và thẻ sẽ tự cập nhật.',
-      },
-    ],
-  },
-  {
-    id: 'mobile',
-    label: 'Hiệu năng & Di động',
-    items: [
-      {
-        num: '01',
-        tag: 'Cảm ứng 44px',
-        q: 'Các component đã được tối ưu cho màn hình điện thoại như thế nào?',
-        a: 'Mọi phần tử tương tác đều đảm bảo vùng chạm tối thiểu 44×44px, tránh lỗi kẹt trạng thái hover trên iOS/Android và đặt hành động chính vào vùng với ngón cái.',
-      },
-      {
-        num: '02',
-        tag: '60 FPS & Reduced Motion',
-        q: 'Chuyển động Motion có làm nặng trang hoặc giật trên máy cấu hình thấp không?',
-        a: 'Không. Các animation chỉ tác động lên thuộc tính GPU (transform và opacity) và bọc trong MotionConfig tự động giảm hiệu ứng khi người dùng bật Reduce Motion trên hệ điều hành.',
-      },
-    ],
-  },
-];
-
 export function InstallFaqSection() {
+  const { locale, messages } = useLocale();
   const [pm, setPm] = React.useState<PackageManager>('pnpm');
   const [copiedStep, setCopiedStep] = React.useState<number | null>(null);
   const [faqGroup, setFaqGroup] = React.useState<FaqGroupId>('setup');
@@ -85,23 +19,25 @@ export function InstallFaqSection() {
   const steps = React.useMemo(
     () => [
       {
-        title: 'Bước 1 · Khởi tạo shadcn/ui',
+        title: messages.installFaq.step1Title,
         cmd: buildCliCommand(pm, '', 'init'),
       },
       {
-        title: 'Bước 2 · Đăng ký DAT UI Registry',
+        title: messages.installFaq.step2Title,
         cmd: buildCliCommand(pm, '', 'registry', 'https://datui.dev'),
       },
       {
-        title: 'Bước 3 · Thêm component động đầu tiên',
+        title: messages.installFaq.step3Title,
         cmd: buildCliCommand(pm, 'swipe-card-stack', 'add'),
       },
     ],
-    [pm]
+    [pm, messages]
   );
 
+  const faqGroups = messages.installFaq.faqGroups;
   const activeFaqItems =
-    FAQ_GROUPS.find((g) => g.id === faqGroup)?.items ?? FAQ_GROUPS[0].items;
+    faqGroups.find((g) => g.id === faqGroup)?.items ?? faqGroups[0].items;
+  const registryHref = locale === 'en' ? '/r/registry.json?lang=en' : '/r/registry.json';
 
   const copyCommand = async (cmd: string, idx: number) => {
     try {
@@ -118,13 +54,13 @@ export function InstallFaqSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
           <p className="text-xs font-medium text-primary">
-            Hướng dẫn cài đặt &amp; Hỏi đáp
+            {messages.installFaq.eyebrow}
           </p>
           <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl text-balance">
-            Sẵn sàng tích hợp chỉ trong 3 bước
+            {messages.installFaq.heading}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Tương thích hoàn toàn với Next.js 15 App Router, Tailwind CSS v4 và hệ sinh thái shadcn CLI.
+            {messages.installFaq.description}
           </p>
         </div>
 
@@ -168,16 +104,16 @@ export function InstallFaqSection() {
                       <button
                         type="button"
                         onClick={() => copyCommand(step.cmd, idx)}
-                        aria-label={`Sao chép lệnh ${step.title}`}
+                        aria-label={`${messages.installFaq.copyStepAriaPrefix} ${step.title}`}
                         className="inline-flex min-h-[32px] items-center gap-1 rounded-md px-2 text-xs font-medium text-foreground hover:bg-surface-muted"
                       >
                         {copiedStep === idx ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-primary" /> Đã chép
+                            <Check className="h-3.5 w-3.5 text-primary" /> {messages.installFaq.copied}
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3.5 w-3.5" /> Chép
+                            <Copy className="h-3.5 w-3.5" /> {messages.installFaq.copy}
                           </>
                         )}
                       </button>
@@ -192,9 +128,9 @@ export function InstallFaqSection() {
             </div>
 
             <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
-              <span>Đầu ra: 100% mã TypeScript gốc</span>
+              <span>{messages.installFaq.outputNote}</span>
               <a
-                href="/r/registry.json"
+                href={registryHref}
                 target="_blank"
                 rel="noreferrer"
                 className="font-mono text-primary underline underline-offset-4"
@@ -208,10 +144,10 @@ export function InstallFaqSection() {
           <div id="faq" className="lg:col-span-7">
             <div
               role="tablist"
-              aria-label="Chủ đề câu hỏi thường gặp"
+              aria-label={messages.installFaq.faqTablistAria}
               className="mb-4 flex flex-wrap items-center gap-1.5"
             >
-              {FAQ_GROUPS.map((group) => {
+              {faqGroups.map((group) => {
                 const active = group.id === faqGroup;
                 return (
                   <button
@@ -239,7 +175,7 @@ export function InstallFaqSection() {
               {activeFaqItems.map((entry, idx) => {
                 const isOpen = openIndex === idx;
                 return (
-                  <div key={entry.q}>
+                  <div key={`${faqGroup}-${entry.num}`}>
                     <button
                       type="button"
                       aria-expanded={isOpen}

@@ -4,11 +4,13 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Volume2 } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 const STOPS = [0, 25, 50, 75, 100];
 
 export function ElasticRangeSliderDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [val, setVal] = React.useState(75);
   const [active, setActive] = React.useState(false);
 
@@ -17,7 +19,7 @@ export function ElasticRangeSliderDemo() {
       <div className="flex items-center justify-between text-xs">
         <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
           <Volume2 className="h-4 w-4 text-primary" />
-          Độ nảy phản hồi
+          {locale === 'en' ? 'Haptic intensity' : 'Độ nảy phản hồi'}
         </span>
         <motion.span
           animate={{ scale: active ? 1.14 : 1 }}
@@ -41,7 +43,9 @@ export function ElasticRangeSliderDemo() {
           min={0}
           max={100}
           value={val}
-          aria-label="Điều chỉnh độ nảy phản hồi"
+          aria-label={
+            locale === 'en' ? 'Adjust haptic intensity' : 'Điều chỉnh độ nảy phản hồi'
+          }
           onPointerDown={() => setActive(true)}
           onPointerUp={() => setActive(false)}
           onChange={(e) => setVal(Number(e.target.value))}

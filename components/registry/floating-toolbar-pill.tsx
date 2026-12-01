@@ -4,22 +4,33 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Eye, Layers, Terminal } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const ITEMS = [
+const ITEMS_VI = [
   { id: 'preview', label: 'Xem thử', icon: Eye },
   { id: 'code', label: 'Mã TSX', icon: Terminal },
   { id: 'tokens', label: 'Biến màu', icon: Layers },
 ];
 
+const ITEMS_EN = [
+  { id: 'preview', label: 'Preview', icon: Eye },
+  { id: 'code', label: 'TSX Code', icon: Terminal },
+  { id: 'tokens', label: 'Tokens', icon: Layers },
+];
+
 export function FloatingToolbarPillDemo({ instanceId = 'toolbar' }: { instanceId?: string }) {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [active, setActive] = React.useState('preview');
   const [badgeCount, setBadgeCount] = React.useState(3);
+
+  const items = locale === 'en' ? ITEMS_EN : ITEMS_VI;
+  const activeItem = items.find((i) => i.id === active) ?? items[0];
 
   return (
     <div className="flex w-full max-w-[290px] flex-col items-center gap-3">
       <div className="inline-flex items-center gap-1 rounded-full border border-border bg-surface p-1.5 shadow-sm">
-        {ITEMS.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           const isSelected = item.id === active;
           return (
@@ -58,13 +69,15 @@ export function FloatingToolbarPillDemo({ instanceId = 'toolbar' }: { instanceId
 
       <AnimatePresence mode="wait">
         <motion.span
-          key={active}
+          key={`${locale}-${active}`}
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           className="font-mono text-[11px] text-muted-foreground"
         >
-          Chế độ: {active} · {badgeCount} thay đổi đã lưu
+          {locale === 'en'
+            ? `Mode: ${activeItem.label} · ${badgeCount} saved edits`
+            : `Chế độ: ${activeItem.label} · ${badgeCount} thay đổi đã lưu`}
         </motion.span>
       </AnimatePresence>
     </div>

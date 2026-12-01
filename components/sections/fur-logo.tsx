@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Fur } from 'feral-fur';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 import type { ColorMode, ThemePreset } from '@/lib/themes';
 
 export function resolveFurCoatColor(
@@ -21,6 +22,7 @@ export function FurLogo({
   size?: 'header' | 'footer';
 }) {
   const { preset, colorMode } = useKinoTheme();
+  const { messages } = useLocale();
   const furColor = React.useMemo(
     () => resolveFurCoatColor(preset, colorMode),
     [preset, colorMode]
@@ -36,7 +38,7 @@ export function FurLogo({
       data-testid={`fur-logo-${size}`}
       data-fur-color={furColor}
       className="relative inline-flex items-center select-none shrink-0"
-      title="Vuốt qua logo DAT UI để tương tác với lớp lông Feral Fur"
+      title={messages.furLogo.title}
     >
       <span className="sr-only">DAT UI</span>
       <Fur

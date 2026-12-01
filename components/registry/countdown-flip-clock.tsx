@@ -4,9 +4,11 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Minus, Plus } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function CountdownFlipClockDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [seconds, setSeconds] = React.useState(45);
   const [direction, setDirection] = React.useState(1);
 
@@ -24,7 +26,9 @@ export function CountdownFlipClockDemo() {
           <span className="font-mono text-2xl font-bold tabular-nums text-foreground">
             04
           </span>
-          <span className="text-[10px] text-muted-foreground">Phút</span>
+          <span className="text-[10px] text-muted-foreground">
+            {locale === 'en' ? 'Min' : 'Phút'}
+          </span>
         </div>
         <span className="font-mono text-xl font-bold text-primary">:</span>
         <div className="relative flex h-16 w-16 flex-col items-center justify-center overflow-hidden rounded-2xl border border-primary/40 bg-accent-soft shadow-xs">
@@ -40,7 +44,9 @@ export function CountdownFlipClockDemo() {
               {formatted}
             </motion.span>
           </AnimatePresence>
-          <span className="text-[10px] text-accent-foreground/80">Giây</span>
+          <span className="text-[10px] text-accent-foreground/80">
+            {locale === 'en' ? 'Sec' : 'Giây'}
+          </span>
         </div>
       </div>
 

@@ -4,32 +4,56 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import { Bell, BellOff, Sparkles, VolumeX } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function TactileSwitchDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [haptics, setHaptics] = React.useState(true);
   const [alerts, setAlerts] = React.useState(false);
 
-  const items = [
-    {
-      id: 'haptics',
-      label: 'Phản hồi chuyển động',
-      detail: haptics ? 'Đang bật lò xo mượt' : 'Đã tạm tắt hiệu ứng',
-      checked: haptics,
-      onToggle: () => setHaptics((v) => !v),
-      OnIcon: Sparkles,
-      OffIcon: VolumeX,
-    },
-    {
-      id: 'alerts',
-      label: 'Thông báo bản phát hành',
-      detail: alerts ? 'Nhận tin khi có bản mới' : 'Chế độ yên lặng',
-      checked: alerts,
-      onToggle: () => setAlerts((v) => !v),
-      OnIcon: Bell,
-      OffIcon: BellOff,
-    },
-  ];
+  const items =
+    locale === 'en'
+      ? [
+          {
+            id: 'haptics',
+            label: 'Motion feedback',
+            detail: haptics ? 'Smooth springs enabled' : 'Motion paused',
+            checked: haptics,
+            onToggle: () => setHaptics((v) => !v),
+            OnIcon: Sparkles,
+            OffIcon: VolumeX,
+          },
+          {
+            id: 'alerts',
+            label: 'Release notifications',
+            detail: alerts ? 'Notify on new releases' : 'Quiet mode',
+            checked: alerts,
+            onToggle: () => setAlerts((v) => !v),
+            OnIcon: Bell,
+            OffIcon: BellOff,
+          },
+        ]
+      : [
+          {
+            id: 'haptics',
+            label: 'Phản hồi chuyển động',
+            detail: haptics ? 'Đang bật lò xo mượt' : 'Đã tạm tắt hiệu ứng',
+            checked: haptics,
+            onToggle: () => setHaptics((v) => !v),
+            OnIcon: Sparkles,
+            OffIcon: VolumeX,
+          },
+          {
+            id: 'alerts',
+            label: 'Thông báo bản phát hành',
+            detail: alerts ? 'Nhận tin khi có bản mới' : 'Chế độ yên lặng',
+            checked: alerts,
+            onToggle: () => setAlerts((v) => !v),
+            OnIcon: Bell,
+            OffIcon: BellOff,
+          },
+        ];
 
   return (
     <div className="flex w-full max-w-[290px] flex-col gap-2.5">

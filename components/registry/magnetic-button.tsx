@@ -4,12 +4,29 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Check, Loader2 } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
 export function MagneticButtonDemo() {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [status, setStatus] = React.useState<'idle' | 'loading' | 'done'>('idle');
   const [offset, setOffset] = React.useState({ x: 0, y: 0 });
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const copy =
+    locale === 'en'
+      ? {
+          loading: 'Installing...',
+          done: 'Added successfully',
+          idle: 'Add to project',
+          hint: 'Hover or click to preview state transitions',
+        }
+      : {
+          loading: 'Đang cài đặt...',
+          done: 'Đã thêm thành công',
+          idle: 'Thêm vào dự án',
+          hint: 'Di chuột hoặc nhấn thử để xem chuyển trạng thái',
+        };
 
   React.useEffect(() => {
     return () => {
@@ -56,7 +73,7 @@ export function MagneticButtonDemo() {
               className="inline-flex items-center gap-2"
             >
               <Loader2 className="h-4 w-4 animate-spin" />
-              Đang cài đặt...
+              {copy.loading}
             </motion.span>
           ) : status === 'done' ? (
             <motion.span
@@ -68,7 +85,7 @@ export function MagneticButtonDemo() {
               className="inline-flex items-center gap-2"
             >
               <Check className="h-4 w-4" />
-              Đã thêm thành công
+              {copy.done}
             </motion.span>
           ) : (
             <motion.span
@@ -79,14 +96,14 @@ export function MagneticButtonDemo() {
               transition={{ duration: 0.14 }}
               className="inline-flex items-center gap-2"
             >
-              Thêm vào dự án
+              {copy.idle}
               <ArrowUpRight className="h-4 w-4" />
             </motion.span>
           )}
         </AnimatePresence>
       </motion.button>
       <p className="text-xs text-muted-foreground">
-        Di chuột hoặc nhấn thử để xem chuyển trạng thái
+        {copy.hint}
       </p>
     </div>
   );

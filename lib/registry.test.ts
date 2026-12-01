@@ -1,11 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildLocalePath,
+  getAlternateLocale,
+  getNumberLocale,
+  isValidLocale,
+  resolveLocale,
+} from './i18n';
+import { enMessages } from './messages/en';
+import { viMessages } from './messages/vi';
+import { REGISTRY_EN_TRANSLATIONS } from './registry-en';
+import {
+  MOTION_PROFILES,
+  RADIUS_OPTIONS,
   THEME_PRESETS,
   buildThemeRegistryJson,
   generateGlobalsCss,
   getContrastRatio,
+  getMotionProfileLabel,
+  getRadiusOptionLabel,
   getThemePresetById,
+  getThemePresetDescription,
+  getThemePresetLabel,
 } from './themes';
 import {
   REGISTRY_COMPONENTS,
@@ -13,6 +29,8 @@ import {
   buildRegistryItemJson,
   buildRootRegistryJson,
   filterComponents,
+  getCategoryOptions,
+  getLocalizedComponent,
 } from './registry-data';
 import {
   PULL_CORD_ACTUATION_THRESHOLD,
@@ -167,4 +185,174 @@ test('SwipeCardStack queue recycling generates unique instanceKey so top card un
   assert.equal(shouldCommitCardSwipe(68, 50), 1);
   assert.equal(shouldCommitCardSwipe(-68, -50), -1);
   assert.equal(shouldCommitCardSwipe(10, -400), -1);
+});
+
+const VI_DIACRITICS_REGEX =
+  /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ]/;
+
+function collectStrings(value: unknown, pathPrefix = ''): Array<{ path: string; text: string }> {
+  if (typeof value === 'string') {
+    return [{ path: pathPrefix, text: value }];
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((entry, idx) => collectStrings(entry, `${pathPrefix}[${idx}]`));
+  }
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([k, v]) =>
+      collectStrings(v, pathPrefix ? `${pathPrefix}.${k}` : k)
+    );
+  }
+  return [];
+}
+
+test('i18n helpers validate, resolve, and format locale routes and number locales', () => {
+  assert.equal(isValidLocale('vi'), true);
+  assert.equal(isValidLocale('en'), true);
+  assert.equal(isValidLocale('fr'), false);
+
+  assert.equal(resolveLocale('en'), 'en');
+  assert.equal(resolveLocale(' EN '), 'en');
+  assert.equal(resolveLocale('unknown'), 'vi');
+  assert.equal(resolveLocale(undefined), 'vi');
+
+  assert.equal(getAlternateLocale('vi'), 'en');
+  assert.equal(getAlternateLocale('en'), 'vi');
+
+  assert.equal(buildLocalePath('en', '/vi'), '/en');
+  assert.equal(buildLocalePath('vi', '/en'), '/vi');
+  assert.equal(buildLocalePath('en', '/vi/docs', '#themes'), '/en/docs#themes');
+  assert.equal(buildLocalePath('en', '/'), '/en');
+
+  assert.equal(getNumberLocale('vi'), 'vi-VN');
+  assert.equal(getNumberLocale('en'), 'en-US');
+});
+
+test('all 48 registry components and all 105 props have clean English translations with zero Vietnamese leftovers', () => {
+  assert.equal(REGISTRY_COMPONENTS.length, 48);
+  assert.equal(Object.keys(REGISTRY_EN_TRANSLATIONS).length, 48);
+
+  let totalPropsChecked = 0;
+  for (const rawItem of REGISTRY_COMPONENTS) {
+    const enTranslation = REGISTRY_EN_TRANSLATIONS[rawItem.slug];
+    assert.ok(enTranslation, `Missing English translation entry for ${rawItem.slug}`);
+
+    const localized = getLocalizedComponent(rawItem, 'en');
+    assert.ok(localized.subtitle.trim().length > 0);
+    assert.ok(localized.description.trim().length > 0);
+    assert.ok(localized.mobileNote.trim().length > 0);
+
+    for (const [field, text] of [
+      ['subtitle', localized.subtitle],
+      ['description', localized.description],
+      ['categoryLabel', localized.categoryLabel],
+      ['mobileNote', localized.mobileNote],
+      ['sourceCode', localized.sourceCode],
+    ] as const) {
+      assert.equal(
+        VI_DIACRITICS_REGEX.test(text),
+        false,
+        `Vietnamese diacritic found in ${rawItem.slug}.${field}: ${text}`
+      );
+    }
+
+    assert.equal(
+      localized.sourceCode.includes('vi-VN') ||
+        localized.sourceCode.includes('Trang ') ||
+        localized.sourceCode.includes('₫'),
+      false,
+      `Vietnamese formatting leftover in ${rawItem.slug}.sourceCode`
+    );
+
+    for (const prop of localized.propsSummary) {
+      totalPropsChecked += 1;
+      assert.ok(
+        enTranslation.props[prop.name] && enTranslation.props[prop.name].trim().length > 0,
+        `Missing English prop description for ${rawItem.slug}.${prop.name}`
+      );
+      assert.equal(
+        VI_DIACRITICS_REGEX.test(prop.description),
+        false,
+        `Vietnamese diacritic found in ${rawItem.slug}.propsSummary.${prop.name}: ${prop.description}`
+      );
+    }
+  }
+
+  assert.equal(totalPropsChecked, 105);
+  assert.deepEqual(
+    getCategoryOptions('en').map((c) => c.label),
+    ['All', 'Gestures & Mobile', 'Navigation', 'Feedback & Data']
+  );
+});
+
+test('filterComponents supports bilingual English and Vietnamese queries on localized lists', () => {
+  const localizedEn = REGISTRY_COMPONENTS.map((item) => getLocalizedComponent(item, 'en'));
+
+  const thumbEn = filterComponents(localizedEn, 'all', 'thumb');
+  assert.ok(thumbEn.some((i) => i.slug === 'spring-bottom-sheet'));
+  assert.ok(thumbEn.some((i) => i.slug === 'radial-thumb-menu'));
+
+  const passwordEn = filterComponents(localizedEn, 'feedback', 'password');
+  assert.equal(passwordEn.length, 1);
+  assert.equal(passwordEn[0].slug, 'password-strength-meter');
+
+  const sparklineEn = filterComponents(localizedEn, 'feedback', 'sparkline');
+  assert.equal(sparklineEn.length, 1);
+  assert.equal(sparklineEn[0].slug, 'spring-bar-sparkline');
+
+  const thumbViQueryOnEn = filterComponents(localizedEn, 'all', 'ngón cái');
+  assert.ok(thumbViQueryOnEn.some((i) => i.slug === 'spring-bottom-sheet'));
+});
+
+test('localized registry JSON, theme JSON, and CSS outputs contain clean English when lang=en', () => {
+  const itemJsonEn = buildRegistryItemJson('swipe-card-stack', 'emerald-moss', 'en');
+  assert.ok(itemJsonEn !== null);
+  assert.equal(VI_DIACRITICS_REGEX.test(JSON.stringify(itemJsonEn)), false);
+  assert.ok(itemJsonEn.files[0].content.includes('Next card'));
+
+  const rootJsonEn = buildRootRegistryJson('https://datui.dev', 'en');
+  assert.equal(rootJsonEn.items.length, 48);
+  assert.equal(VI_DIACRITICS_REGEX.test(JSON.stringify(rootJsonEn)), false);
+
+  for (const preset of THEME_PRESETS) {
+    assert.ok(preset.descriptionEn.trim().length > 0);
+    assert.equal(VI_DIACRITICS_REGEX.test(getThemePresetLabel(preset, 'en')), false);
+    assert.equal(VI_DIACRITICS_REGEX.test(getThemePresetDescription(preset, 'en')), false);
+
+    const themeJsonEn = buildThemeRegistryJson(preset, '0.75rem', 'en');
+    assert.equal(VI_DIACRITICS_REGEX.test(JSON.stringify(themeJsonEn)), false);
+
+    const cssEn = generateGlobalsCss(preset, '0.75rem', 'en');
+    assert.equal(VI_DIACRITICS_REGEX.test(cssEn), false);
+  }
+
+  for (const profile of Object.values(MOTION_PROFILES)) {
+    assert.ok(profile.labelEn.trim().length > 0);
+    assert.ok(profile.descriptionEn.trim().length > 0);
+    assert.equal(VI_DIACRITICS_REGEX.test(getMotionProfileLabel(profile, 'en')), false);
+    assert.equal(VI_DIACRITICS_REGEX.test(profile.descriptionEn), false);
+  }
+
+  for (const opt of RADIUS_OPTIONS) {
+    assert.ok(opt.labelEn.trim().length > 0);
+    assert.equal(VI_DIACRITICS_REGEX.test(getRadiusOptionLabel(opt, 'en')), false);
+  }
+});
+
+test('enMessages and viMessages share matching structure and enMessages has no stray Vietnamese strings', () => {
+  const enStrings = collectStrings(enMessages);
+  const viStrings = collectStrings(viMessages);
+  assert.equal(enStrings.length, viStrings.length);
+
+  for (const entry of enStrings) {
+    assert.ok(entry.text.trim().length > 0, `Empty enMessages value at ${entry.path}`);
+    if (entry.path === 'header.viLabel') {
+      assert.equal(entry.text, 'Tiếng Việt');
+      continue;
+    }
+    assert.equal(
+      VI_DIACRITICS_REGEX.test(entry.text),
+      false,
+      `Unexpected Vietnamese text in enMessages.${entry.path}: ${entry.text}`
+    );
+  }
 });

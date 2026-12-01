@@ -4,18 +4,29 @@ import * as React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Compass, Heart, Home, User } from 'lucide-react';
 import { useKinoTheme } from '@/components/theme-provider';
+import { useLocale } from '@/components/locale-provider';
 
-const NAV_DESTINATIONS = [
+const NAV_DESTINATIONS_VI = [
   { id: 'home', label: 'Trang chủ', icon: Home, hint: 'Bảng tin cập nhật mỗi ngày' },
   { id: 'explore', label: 'Khám phá', icon: Compass, hint: 'Xu hướng giao diện di động' },
   { id: 'saved', label: 'Đã lưu', icon: Heart, hint: 'Bộ sưu tập preset yêu thích' },
   { id: 'profile', label: 'Tài khoản', icon: User, hint: 'Cài đặt đồng bộ thiết bị' },
 ];
 
+const NAV_DESTINATIONS_EN = [
+  { id: 'home', label: 'Home', icon: Home, hint: 'Daily feed updates' },
+  { id: 'explore', label: 'Explore', icon: Compass, hint: 'Mobile UI motion trends' },
+  { id: 'saved', label: 'Saved', icon: Heart, hint: 'Favorite preset collection' },
+  { id: 'profile', label: 'Account', icon: User, hint: 'Cross-device sync settings' },
+];
+
 export function ExpandableNavBarDemo({ instanceId = 'exp-nav' }: { instanceId?: string }) {
   const { springTransition } = useKinoTheme();
+  const { locale } = useLocale();
   const [active, setActive] = React.useState('home');
-  const current = NAV_DESTINATIONS.find((d) => d.id === active) ?? NAV_DESTINATIONS[0];
+
+  const destinations = locale === 'en' ? NAV_DESTINATIONS_EN : NAV_DESTINATIONS_VI;
+  const current = destinations.find((d) => d.id === active) ?? destinations[0];
 
   return (
     <div className="flex w-full max-w-[290px] flex-col items-center gap-3">
@@ -24,10 +35,12 @@ export function ExpandableNavBarDemo({ instanceId = 'exp-nav' }: { instanceId?: 
       </div>
 
       <nav
-        aria-label="Thanh điều hướng co giãn"
+        aria-label={
+          locale === 'en' ? 'Expandable navigation bar' : 'Thanh điều hướng co giãn'
+        }
         className="flex items-center gap-1.5 rounded-full border border-border bg-surface p-1.5 shadow-sm"
       >
-        {NAV_DESTINATIONS.map((item) => {
+        {destinations.map((item) => {
           const Icon = item.icon;
           const isSelected = active === item.id;
           return (
