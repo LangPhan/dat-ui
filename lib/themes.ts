@@ -4,6 +4,15 @@ export type ColorMode = 'light' | 'dark';
 
 export type MotionProfileId = 'spring' | 'snappy' | 'gentle' | 'reduced';
 
+export const THEME_STORAGE_KEY = 'dat-ui-theme-prefs';
+
+export interface ThemePrefs {
+  presetId: string;
+  colorMode: ColorMode;
+  radius: string;
+  motionProfileId: MotionProfileId;
+}
+
 export interface ThemeTokens {
   background: string;
   foreground: string;
@@ -404,6 +413,71 @@ export function generateGlobalsCss(
 }`;
 }
 
+export const DEFAULT_THEME_PREFS: ThemePrefs = {
+  presetId: THEME_PRESETS[0].id,
+  colorMode: 'light',
+  radius: '0.75rem',
+  motionProfileId: 'spring',
+};
+
+const THEME_TOKEN_CSS_VARS: ReadonlyArray<readonly [keyof ThemeTokens, string]> = [
+  ['background', '--background'],
+  ['foreground', '--foreground'],
+  ['surface', '--surface'],
+  ['surfaceMuted', '--surface-muted'],
+  ['border', '--border'],
+  ['mutedForeground', '--muted-foreground'],
+  ['primary', '--primary'],
+  ['primaryForeground', '--primary-foreground'],
+  ['accentSoft', '--accent-soft'],
+  ['accentForeground', '--accent-foreground'],
+  ['ring', '--ring'],
+];
+
+function serializeTokenMap(tokens: ThemeTokens): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const [tokenKey, cssVar] of THEME_TOKEN_CSS_VARS) {
+    map[cssVar] = tokens[tokenKey];
+  }
+  return map;
+}
+
+export function parseStoredThemePrefs(raw: string | null): ThemePrefs {
+  if (!raw) return DEFAULT_THEME_PREFS;
+  try {
+    const parsed = JSON.parse(raw) as Partial<ThemePrefs> | null;
+    if (!parsed || typeof parsed !== 'object') {
+      return DEFAULT_THEME_PREFS;
+    }
+    return {
+      presetId:
+        typeof parsed.presetId === 'string' &&
+        THEME_PRESETS.some((p) => p.id === parsed.presetId)
+          ? parsed.presetId
+          : DEFAULT_THEME_PREFS.presetId,
+      colorMode:
+        parsed.colorMode === 'light' || parsed.colorMode === 'dark'
+          ? parsed.colorMode
+          : DEFAULT_THEME_PREFS.colorMode,
+      radius:
+        typeof parsed.radius === 'string' &&
+        RADIUS_OPTIONS.some((opt) => opt.value === parsed.radius)
+          ? parsed.radius
+          : DEFAULT_THEME_PREFS.radius,
+      motionProfileId:
+        typeof parsed.motionProfileId === 'string' &&
+        Object.prototype.hasOwnProperty.call(
+          MOTION_PROFILES,
+          parsed.motionProfileId
+        )
+          ? (parsed.motionProfileId as MotionProfileId)
+          : DEFAULT_THEME_PREFS.motionProfileId,
+    };
+  } catch {
+    return DEFAULT_THEME_PREFS;
+  }
+}
+
 export function applyThemeToDocument(
   preset: ThemePreset,
   mode: ColorMode,
@@ -413,24 +487,34 @@ export function applyThemeToDocument(
   const root = document.documentElement;
   const tokens = mode === 'dark' ? preset.dark : preset.light;
 
-  if (mode === 'dark') {
-    root.classList.add('dark');
-  } else {
-    root.classList.remove('dark');
+  root.classList.toggle('dark', mode === 'dark');
+  root.style.colorScheme = mode;
+  root.dataset.themePreset = preset.id;
+  root.dataset.colorMode = mode;
+
+  for (const [tokenKey, cssVar] of THEME_TOKEN_CSS_VARS) {
+    root.style.setProperty(cssVar, tokens[tokenKey]);
+  }
+  root.style.setProperty('--radius', radius);
+}
+
+export function buildThemeInitScript(): string {
+  const presetsPayload: Record<
+    string,
+    { light: Record<string, string>; dark: Record<string, string> }
+  > = {};
+  for (const preset of THEME_PRESETS) {
+    presetsPayload[preset.id] = {
+      light: serializeTokenMap(preset.light),
+      dark: serializeTokenMap(preset.dark),
+    };
   }
 
-  root.style.setProperty('--background', tokens.background);
-  root.style.setProperty('--foreground', tokens.foreground);
-  root.style.setProperty('--surface', tokens.surface);
-  root.style.setProperty('--surface-muted', tokens.surfaceMuted);
-  root.style.setProperty('--border', tokens.border);
-  root.style.setProperty('--muted-foreground', tokens.mutedForeground);
-  root.style.setProperty('--primary', tokens.primary);
-  root.style.setProperty('--primary-foreground', tokens.primaryForeground);
-  root.style.setProperty('--accent-soft', tokens.accentSoft);
-  root.style.setProperty('--accent-foreground', tokens.accentForeground);
-  root.style.setProperty('--ring', tokens.ring);
-  root.style.setProperty('--radius', radius);
+  const radiiPayload = RADIUS_OPTIONS.map((opt) => opt.value);
+  const safeJson = (value: unknown) =>
+    JSON.stringify(value).replace(/</g, '\\u003c');
+
+  return `(function(){try{var root=document.documentElement;root.lang=/^\\/en(\\/|$)/.test(location.pathname)?'en':'vi';var presets=${safeJson(presetsPayload)};var radii=${safeJson(radiiPayload)};var defaults=${safeJson({ presetId: DEFAULT_THEME_PREFS.presetId, colorMode: DEFAULT_THEME_PREFS.colorMode, radius: DEFAULT_THEME_PREFS.radius })};var parsed={};try{var raw=window.localStorage.getItem(${safeJson(THEME_STORAGE_KEY)});var candidate=raw?JSON.parse(raw):null;if(candidate&&typeof candidate==='object'){parsed=candidate;}}catch(_){}var presetId=typeof parsed.presetId==='string'&&Object.prototype.hasOwnProperty.call(presets,parsed.presetId)?parsed.presetId:defaults.presetId;var mode=parsed.colorMode==='dark'||parsed.colorMode==='light'?parsed.colorMode:defaults.colorMode;var radius=typeof parsed.radius==='string'&&radii.indexOf(parsed.radius)!==-1?parsed.radius:defaults.radius;var tokens=presets[presetId][mode];root.classList.toggle('dark',mode==='dark');root.style.colorScheme=mode;root.dataset.themePreset=presetId;root.dataset.colorMode=mode;for(var k in tokens){if(Object.prototype.hasOwnProperty.call(tokens,k)){root.style.setProperty(k,tokens[k]);}}root.style.setProperty('--radius',radius);}catch(_){}})();`;
 }
 
 function hexToRgb(hex: string): [number, number, number] {

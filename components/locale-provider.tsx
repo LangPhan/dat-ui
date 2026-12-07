@@ -18,6 +18,9 @@ const DEFAULT_VALUE: LocaleContextValue = {
 
 const LocaleContext = React.createContext<LocaleContextValue>(DEFAULT_VALUE);
 
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? React.useLayoutEffect : React.useEffect;
+
 export function LocaleProvider({
   locale,
   children,
@@ -25,7 +28,7 @@ export function LocaleProvider({
   locale: Locale;
   children: React.ReactNode;
 }) {
-  React.useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = locale;
     }

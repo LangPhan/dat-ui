@@ -1,32 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
-import '../globals.css';
 import { LOCALES, isValidLocale } from '@/lib/i18n';
 import { getMessages } from '@/lib/messages';
 import { LocaleProvider } from '@/components/locale-provider';
-import { ThemeProvider } from '@/components/theme-provider';
-
-const fraunces = Fraunces({
-  subsets: ['latin', 'vietnamese'],
-  variable: '--font-fraunces',
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin', 'vietnamese'],
-  variable: '--font-plus-jakarta',
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'vietnamese'],
-  variable: '--font-jetbrains-mono',
-  weight: ['400', '500', '600'],
-  display: 'swap',
-});
 
 export const dynamicParams = false;
 
@@ -94,17 +70,5 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  return (
-    <html
-      lang={locale}
-      className={`${fraunces.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
-    >
-      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-accent-soft selection:text-accent-foreground">
-        <LocaleProvider locale={locale}>
-          <ThemeProvider>{children}</ThemeProvider>
-        </LocaleProvider>
-      </body>
-    </html>
-  );
+  return <LocaleProvider locale={locale}>{children}</LocaleProvider>;
 }

@@ -122,7 +122,7 @@ function FlankingPreviewWall({ side }: { side: 'left' | 'right' }) {
 }
 
 export function HeroSection() {
-  const { presetId, setPresetId, colorMode, toggleColorMode, springTransition } =
+  const { hydrated, presetId, setPresetId, colorMode, toggleColorMode, springTransition } =
     useKinoTheme();
   const { locale, messages } = useLocale();
   const [wordIndex, setWordIndex] = React.useState(0);
@@ -308,7 +308,7 @@ export function HeroSection() {
             </span>
             <div className="flex items-center gap-1">
               {THEME_PRESETS.map((preset) => {
-                const isSelected = preset.id === presetId;
+                const isSelected = hydrated && preset.id === presetId;
                 const presetLabel = getThemePresetLabel(preset, locale);
                 return (
                   <motion.button
@@ -349,17 +349,14 @@ export function HeroSection() {
               }
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-surface-muted px-3 text-xs font-medium text-foreground transition-colors hover:bg-border/60 whitespace-nowrap"
             >
-              {colorMode === 'dark' ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-primary" />
-                  {messages.hero.lightModeLabel}
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-primary" />
-                  {messages.hero.darkModeLabel}
-                </>
-              )}
+              <span className="hidden items-center gap-1.5 dark:inline-flex">
+                <Sun className="h-3.5 w-3.5 text-primary" />
+                {messages.hero.lightModeLabel}
+              </span>
+              <span className="inline-flex items-center gap-1.5 dark:hidden">
+                <Moon className="h-3.5 w-3.5 text-primary" />
+                {messages.hero.darkModeLabel}
+              </span>
             </button>
           </div>
 

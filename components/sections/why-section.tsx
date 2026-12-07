@@ -14,6 +14,7 @@ import {
 
 export function WhySection() {
   const {
+    hydrated,
     presetId,
     setPresetId,
     motionProfileId,
@@ -57,7 +58,7 @@ export function WhySection() {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-background p-4">
               <div className="flex flex-wrap gap-1.5">
                 {(Object.keys(MOTION_PROFILES) as MotionProfileId[]).map((id) => {
-                  const active = motionProfileId === id;
+                  const active = hydrated && motionProfileId === id;
                   return (
                     <button
                       key={id}
@@ -110,7 +111,7 @@ export function WhySection() {
 
             <div className="mt-6 grid grid-cols-3 gap-2">
               {THEME_PRESETS.map((preset) => {
-                const active = preset.id === presetId;
+                const active = hydrated && preset.id === presetId;
                 return (
                   <button
                     key={preset.id}

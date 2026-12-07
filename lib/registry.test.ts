@@ -11,9 +11,12 @@ import { enMessages } from './messages/en';
 import { viMessages } from './messages/vi';
 import { REGISTRY_EN_TRANSLATIONS } from './registry-en';
 import {
+  DEFAULT_THEME_PREFS,
   MOTION_PROFILES,
   RADIUS_OPTIONS,
   THEME_PRESETS,
+  THEME_STORAGE_KEY,
+  buildThemeInitScript,
   buildThemeRegistryJson,
   generateGlobalsCss,
   getContrastRatio,
@@ -22,6 +25,7 @@ import {
   getThemePresetById,
   getThemePresetDescription,
   getThemePresetLabel,
+  parseStoredThemePrefs,
 } from './themes';
 import {
   REGISTRY_COMPONENTS,
@@ -402,4 +406,147 @@ test('catalog scroll-reveal vectors alternate outside-inward and clear transform
     ),
     'translateX(-24px) translateY(8px)'
   );
+});
+
+function runInitScriptWithMock(
+  script: string,
+  options: { pathname: string; storedRaw: string | null; initialDark?: boolean }
+) {
+  const classes = new Set<string>(options.initialDark ? ['dark'] : []);
+  const properties = new Map<string, string>();
+  const style = {
+    colorScheme: '',
+    setProperty(key: string, value: string) {
+      properties.set(key, value);
+    },
+  };
+  const root = {
+    lang: 'vi',
+    dataset: {} as Record<string, string>,
+    style,
+    classList: {
+      toggle(token: string, force?: boolean) {
+        if (force === undefined) {
+          if (classes.has(token)) {
+            classes.delete(token);
+            return false;
+          }
+          classes.add(token);
+          return true;
+        }
+        if (force) classes.add(token);
+        else classes.delete(token);
+        return force;
+      },
+      contains(token: string) {
+        return classes.has(token);
+      },
+    },
+  };
+  const mockWindow = {
+    localStorage: {
+      getItem(key: string) {
+        return key === THEME_STORAGE_KEY ? options.storedRaw : null;
+      },
+    },
+  };
+  const mockDocument = { documentElement: root };
+  const mockLocation = { pathname: options.pathname };
+
+  const exec = new Function('window', 'document', 'location', script);
+  exec(mockWindow, mockDocument, mockLocation);
+
+  return { root, properties, classes };
+}
+
+test('parseStoredThemePrefs validates stored values and falls back safely on invalid or malformed inputs', () => {
+  assert.deepEqual(parseStoredThemePrefs(null), DEFAULT_THEME_PREFS);
+
+  assert.deepEqual(
+    parseStoredThemePrefs(
+      JSON.stringify({
+        presetId: 'emerald-moss',
+        colorMode: 'dark',
+        radius: '1rem',
+        motionProfileId: 'snappy',
+      })
+    ),
+    {
+      presetId: 'emerald-moss',
+      colorMode: 'dark',
+      radius: '1rem',
+      motionProfileId: 'snappy',
+    }
+  );
+
+  assert.deepEqual(
+    parseStoredThemePrefs(
+      JSON.stringify({
+        presetId: 'non-existent',
+        colorMode: 'sepia',
+        radius: '99px',
+        motionProfileId: 'toString',
+      })
+    ),
+    DEFAULT_THEME_PREFS
+  );
+
+  assert.deepEqual(parseStoredThemePrefs('{malformed-json'), DEFAULT_THEME_PREFS);
+  assert.deepEqual(parseStoredThemePrefs('123'), DEFAULT_THEME_PREFS);
+});
+
+test('buildThemeInitScript applies saved preset, color mode, radius, and lang synchronously before paint', () => {
+  const script = buildThemeInitScript();
+
+  const emerald = getThemePresetById('emerald-moss');
+  const enDark = runInitScriptWithMock(script, {
+    pathname: '/en',
+    storedRaw: JSON.stringify({
+      presetId: 'emerald-moss',
+      colorMode: 'dark',
+      radius: '1rem',
+    }),
+  });
+  assert.equal(enDark.root.classList.contains('dark'), true);
+  assert.equal(enDark.root.style.colorScheme, 'dark');
+  assert.equal(enDark.properties.get('--background'), emerald.dark.background);
+  assert.equal(enDark.properties.get('--primary'), emerald.dark.primary);
+  assert.equal(enDark.properties.get('--radius'), '1rem');
+  assert.equal(enDark.root.dataset.themePreset, 'emerald-moss');
+  assert.equal(enDark.root.dataset.colorMode, 'dark');
+  assert.equal(enDark.root.lang, 'en');
+
+  const amber = getThemePresetById('amber-atelier');
+  const viLight = runInitScriptWithMock(script, {
+    pathname: '/vi',
+    initialDark: true,
+    storedRaw: JSON.stringify({
+      presetId: 'amber-atelier',
+      colorMode: 'light',
+      radius: '0.375rem',
+    }),
+  });
+  assert.equal(viLight.root.classList.contains('dark'), false);
+  assert.equal(viLight.root.style.colorScheme, 'light');
+  assert.equal(viLight.properties.get('--background'), amber.light.background);
+  assert.equal(viLight.properties.get('--primary'), amber.light.primary);
+  assert.equal(viLight.properties.get('--radius'), '0.375rem');
+  assert.equal(viLight.root.dataset.themePreset, 'amber-atelier');
+  assert.equal(viLight.root.dataset.colorMode, 'light');
+  assert.equal(viLight.root.lang, 'vi');
+
+  const fallback = getThemePresetById(DEFAULT_THEME_PREFS.presetId);
+  const corrupted = runInitScriptWithMock(script, {
+    pathname: '/vi',
+    initialDark: true,
+    storedRaw: '{not-valid-json',
+  });
+  assert.equal(corrupted.root.classList.contains('dark'), false);
+  assert.equal(corrupted.root.style.colorScheme, DEFAULT_THEME_PREFS.colorMode);
+  assert.equal(corrupted.properties.get('--background'), fallback.light.background);
+  assert.equal(corrupted.properties.get('--primary'), fallback.light.primary);
+  assert.equal(corrupted.properties.get('--radius'), DEFAULT_THEME_PREFS.radius);
+  assert.equal(corrupted.root.dataset.themePreset, DEFAULT_THEME_PREFS.presetId);
+  assert.equal(corrupted.root.dataset.colorMode, DEFAULT_THEME_PREFS.colorMode);
+  assert.equal(corrupted.root.lang, 'vi');
 });

@@ -320,11 +320,8 @@ export function ThemePullCord() {
                   : 'bg-muted-foreground/45'
               }`}
             />
-            {colorMode === 'dark' ? (
-              <Sun className="h-3.5 w-3.5 shrink-0" />
-            ) : (
-              <Moon className="h-3.5 w-3.5 shrink-0" />
-            )}
+            <Sun className="hidden h-3.5 w-3.5 shrink-0 dark:block" />
+            <Moon className="block h-3.5 w-3.5 shrink-0 dark:hidden" />
           </span>
 
           {/* Floating micro-label on hover/drag */}

@@ -3,65 +3,35 @@
 import * as React from 'react';
 import { MotionConfig } from 'motion/react';
 import {
-  THEME_PRESETS,
+  THEME_STORAGE_KEY,
+  DEFAULT_THEME_PREFS,
   MOTION_PROFILES,
-  RADIUS_OPTIONS,
   applyThemeToDocument,
   getThemePresetById,
+  parseStoredThemePrefs,
   type ColorMode,
   type MotionProfile,
   type MotionProfileId,
+  type ThemePrefs,
   type ThemePreset,
 } from '@/lib/themes';
 
-const THEME_STORAGE_KEY = 'dat-ui-theme-prefs';
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? React.useLayoutEffect : React.useEffect;
 
-interface ThemePrefs {
-  presetId: string;
-  colorMode: ColorMode;
-  radius: string;
-  motionProfileId: MotionProfileId;
-}
-
-const DEFAULT_PREFS: ThemePrefs = {
-  presetId: THEME_PRESETS[0].id,
-  colorMode: 'light',
-  radius: '0.75rem',
-  motionProfileId: 'spring',
-};
+const emptySubscribe = () => () => {};
+const getHydratedClientSnapshot = () => true;
+const getHydratedServerSnapshot = () => false;
 
 let clientPrefsCache: ThemePrefs | null = null;
 const storeListeners = new Set<() => void>();
 
 function readStoredPrefs(): ThemePrefs {
-  if (typeof window === 'undefined') return DEFAULT_PREFS;
+  if (typeof window === 'undefined') return DEFAULT_THEME_PREFS;
   try {
-    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw) as Partial<ThemePrefs>;
-    return {
-      presetId:
-        typeof parsed.presetId === 'string' &&
-        THEME_PRESETS.some((p) => p.id === parsed.presetId)
-          ? parsed.presetId
-          : DEFAULT_PREFS.presetId,
-      colorMode:
-        parsed.colorMode === 'light' || parsed.colorMode === 'dark'
-          ? parsed.colorMode
-          : DEFAULT_PREFS.colorMode,
-      radius:
-        typeof parsed.radius === 'string' &&
-        RADIUS_OPTIONS.some((opt) => opt.value === parsed.radius)
-          ? parsed.radius
-          : DEFAULT_PREFS.radius,
-      motionProfileId:
-        typeof parsed.motionProfileId === 'string' &&
-        parsed.motionProfileId in MOTION_PROFILES
-          ? (parsed.motionProfileId as MotionProfileId)
-          : DEFAULT_PREFS.motionProfileId,
-    };
+    return parseStoredThemePrefs(window.localStorage.getItem(THEME_STORAGE_KEY));
   } catch {
-    return DEFAULT_PREFS;
+    return DEFAULT_THEME_PREFS;
   }
 }
 
@@ -73,7 +43,7 @@ function getClientSnapshot(): ThemePrefs {
 }
 
 function getServerSnapshot(): ThemePrefs {
-  return DEFAULT_PREFS;
+  return DEFAULT_THEME_PREFS;
 }
 
 function updateStoredPrefs(updater: (prev: ThemePrefs) => ThemePrefs): void {
@@ -110,6 +80,7 @@ function subscribeThemeStore(listener: () => void): () => void {
 }
 
 interface ThemeContextValue {
+  hydrated: boolean;
   preset: ThemePreset;
   presetId: string;
   setPresetId: (id: string) => void;
@@ -132,6 +103,11 @@ interface ThemeContextValue {
 const ThemeContext = React.createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const hydrated = React.useSyncExternalStore(
+    emptySubscribe,
+    getHydratedClientSnapshot,
+    getHydratedServerSnapshot
+  );
   const prefs = React.useSyncExternalStore(
     subscribeThemeStore,
     getClientSnapshot,
@@ -144,7 +120,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   );
   const motionProfile = MOTION_PROFILES[prefs.motionProfileId];
 
-  React.useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     applyThemeToDocument(preset, prefs.colorMode, prefs.radius);
   }, [preset, prefs.colorMode, prefs.radius]);
 
@@ -186,6 +162,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const value = React.useMemo<ThemeContextValue>(
     () => ({
+      hydrated,
       preset,
       presetId: prefs.presetId,
       setPresetId,
@@ -200,6 +177,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       springTransition,
     }),
     [
+      hydrated,
       preset,
       prefs.presetId,
       setPresetId,

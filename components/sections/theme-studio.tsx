@@ -20,6 +20,7 @@ import {
 
 export function ThemeStudio() {
   const {
+    hydrated,
     preset,
     presetId,
     setPresetId,
@@ -121,9 +122,9 @@ export function ThemeStudio() {
                 <button
                   type="button"
                   onClick={() => setColorMode('light')}
-                  aria-pressed={colorMode === 'light'}
+                  aria-pressed={hydrated && colorMode === 'light'}
                   className={
-                    colorMode === 'light'
+                    hydrated && colorMode === 'light'
                       ? 'inline-flex min-h-[38px] items-center gap-1.5 rounded-[calc(var(--radius)-4px)] bg-surface px-3 text-xs font-medium text-foreground shadow-2xs whitespace-nowrap'
                       : 'inline-flex min-h-[38px] items-center gap-1.5 rounded-[calc(var(--radius)-4px)] px-3 text-xs font-medium text-muted-foreground hover:text-foreground whitespace-nowrap'
                   }
@@ -134,9 +135,9 @@ export function ThemeStudio() {
                 <button
                   type="button"
                   onClick={() => setColorMode('dark')}
-                  aria-pressed={colorMode === 'dark'}
+                  aria-pressed={hydrated && colorMode === 'dark'}
                   className={
-                    colorMode === 'dark'
+                    hydrated && colorMode === 'dark'
                       ? 'inline-flex min-h-[38px] items-center gap-1.5 rounded-[calc(var(--radius)-4px)] bg-surface px-3 text-xs font-medium text-foreground shadow-2xs whitespace-nowrap'
                       : 'inline-flex min-h-[38px] items-center gap-1.5 rounded-[calc(var(--radius)-4px)] px-3 text-xs font-medium text-muted-foreground hover:text-foreground whitespace-nowrap'
                   }
@@ -159,7 +160,7 @@ export function ThemeStudio() {
               </div>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {THEME_PRESETS.map((item) => {
-                  const active = item.id === presetId;
+                  const active = hydrated && item.id === presetId;
                   const itemLabel = getThemePresetLabel(item, locale);
                   return (
                     <button
@@ -200,7 +201,7 @@ export function ThemeStudio() {
               </h3>
               <div className="grid grid-cols-4 gap-2">
                 {RADIUS_OPTIONS.map((opt) => {
-                  const active = radius === opt.value;
+                  const active = hydrated && radius === opt.value;
                   return (
                     <button
                       key={opt.value}
@@ -227,7 +228,7 @@ export function ThemeStudio() {
               </h3>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {(Object.keys(MOTION_PROFILES) as MotionProfileId[]).map((id) => {
-                  const active = motionProfileId === id;
+                  const active = hydrated && motionProfileId === id;
                   return (
                     <button
                       key={id}
