@@ -22,7 +22,7 @@ export function BottomCtaFooter() {
   const [copied, setCopied] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState('top');
 
-  const registryCmd = buildCliCommand('npm', '', 'registry', 'https://datui.dev');
+  const registryCmd = buildCliCommand('npm', '', 'registry', 'https://dat-ui.vercel.app');
   const registryHref = locale === 'en' ? '/r/registry.json?lang=en' : '/r/registry.json';
 
   const mobileTabs = React.useMemo(

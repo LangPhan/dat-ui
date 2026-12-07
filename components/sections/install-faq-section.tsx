@@ -24,7 +24,7 @@ export function InstallFaqSection() {
       },
       {
         title: messages.installFaq.step2Title,
-        cmd: buildCliCommand(pm, '', 'registry', 'https://datui.dev'),
+        cmd: buildCliCommand(pm, '', 'registry', 'https://dat-ui.vercel.app'),
       },
       {
         title: messages.installFaq.step3Title,

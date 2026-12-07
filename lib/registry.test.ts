@@ -114,7 +114,7 @@ test('buildRegistryItemJson produces valid shadcn registry-item schema with embe
 });
 
 test('buildRootRegistryJson lists all 48 unique registry items under dat-ui', () => {
-  const catalog = buildRootRegistryJson('https://datui.dev');
+  const catalog = buildRootRegistryJson('https://dat-ui.vercel.app');
   assert.equal(catalog.$schema, 'https://ui.shadcn.com/schema/registry.json');
   assert.equal(catalog.name, 'dat-ui');
   assert.equal(catalog.items.length, 48);
@@ -314,7 +314,7 @@ test('localized registry JSON, theme JSON, and CSS outputs contain clean English
   assert.equal(VI_DIACRITICS_REGEX.test(JSON.stringify(itemJsonEn)), false);
   assert.ok(itemJsonEn.files[0].content.includes('Next card'));
 
-  const rootJsonEn = buildRootRegistryJson('https://datui.dev', 'en');
+  const rootJsonEn = buildRootRegistryJson('https://dat-ui.vercel.app', 'en');
   assert.equal(rootJsonEn.items.length, 48);
   assert.equal(VI_DIACRITICS_REGEX.test(JSON.stringify(rootJsonEn)), false);
 

@@ -46,7 +46,7 @@ export async function generateMetadata({
 
   const messages = getMessages(locale);
   const { title, description, ogLocale } = messages.metadata;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://datui.dev';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://dat-ui.vercel.app';
 
   return {
     metadataBase: new URL(siteUrl),

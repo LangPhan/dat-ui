@@ -1025,7 +1025,7 @@ export function buildCliCommand(
   pm: PackageManager,
   slug: string,
   mode: 'add' | 'registry' | 'init' = 'add',
-  registryOrigin = 'https://datui.dev'
+  registryOrigin = 'https://dat-ui.vercel.app'
 ): string {
   const runner: Record<PackageManager, string> = {
     npm: 'npx',
@@ -1157,7 +1157,7 @@ export function buildRegistryItemJson(
 }
 
 export function buildRootRegistryJson(
-  homepage = 'https://datui.dev',
+  homepage = 'https://dat-ui.vercel.app',
   locale: Locale = 'vi'
 ) {
   return {

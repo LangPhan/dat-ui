@@ -57,7 +57,7 @@ export function ThemeStudio() {
 
   const registryConfig = `{
   "registries": {
-    "@dat-ui": "https://datui.dev/r/{name}.json",
+    "@dat-ui": "https://dat-ui.vercel.app/r/{name}.json",
     "@avara-ui": "https://avaraui.com/r/{name}.json"
   }
 }`;

@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "dat-ui",
-  "homepage": "https://datui.dev",
+  "homepage": "https://dat-ui.vercel.app",
   "items": [
     {
       "name": "swipe-card-stack",
