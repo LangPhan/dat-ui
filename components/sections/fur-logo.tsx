@@ -21,7 +21,7 @@ export function FurLogo({
 }: {
   size?: 'header' | 'footer';
 }) {
-  const { preset, colorMode } = useKinoTheme();
+  const { hydrated, preset, colorMode } = useKinoTheme();
   const { messages } = useLocale();
   const furColor = React.useMemo(
     () => resolveFurCoatColor(preset, colorMode),
@@ -41,16 +41,20 @@ export function FurLogo({
       title={messages.furLogo.title}
     >
       <span className="sr-only">DAT UI</span>
-      <Fur
-        text="DAT UI"
-        color={furColor}
-        fluff={1.05}
-        density={1.3}
-        mess={0.35}
-        seed={11}
-        pettable
-        className={sizeClass}
-      />
+      {hydrated ? (
+        <Fur
+          text="DAT UI"
+          color={furColor}
+          fluff={1.05}
+          density={1.3}
+          mess={0.35}
+          seed={11}
+          pettable
+          className={sizeClass}
+        />
+      ) : (
+        <span aria-hidden="true" className={sizeClass} />
+      )}
     </span>
   );
 }

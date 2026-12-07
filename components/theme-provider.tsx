@@ -121,8 +121,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const motionProfile = MOTION_PROFILES[prefs.motionProfileId];
 
   useIsomorphicLayoutEffect(() => {
+    if (!hydrated) return;
     applyThemeToDocument(preset, prefs.colorMode, prefs.radius);
-  }, [preset, prefs.colorMode, prefs.radius]);
+  }, [hydrated, preset, prefs.colorMode, prefs.radius]);
 
   const setPresetId = React.useCallback((presetId: string) => {
     updateStoredPrefs((prev) => ({ ...prev, presetId }));
